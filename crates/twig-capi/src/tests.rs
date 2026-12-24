@@ -983,3 +983,68 @@ fn set_metadata_refuses_an_early_fence_and_repairs_a_bad_body() {
     );
     assert_eq!(ed.source(), "---\na: 2\n---\n# Body\n");
 }
+
+// ── the header's constants ──────────────────────────────────────────────────
+
+/// The value of a constant as C or Rust writes it: a decimal or hex integer,
+/// `u32::MAX`, or `1 << n`, with C's casts, parentheses and `u` suffix.
+fn constant(expr: &str) -> Option<i64> {
+    let e: String = expr.replace("(uint32_t)", "").chars().filter(|c| !matches!(c, '(' | ')' | ' ')).collect();
+    if let Some((one, shift)) = e.split_once("<<") {
+        return Some(constant(one)? << constant(shift)?);
+    }
+    if e == "u32::MAX" {
+        return Some(u32::MAX.into());
+    }
+    let e = e.trim_end_matches(['u', 'U']);
+    match e.strip_prefix("0x") {
+        Some(hex) => i64::from_str_radix(hex, 16).ok(),
+        None => e.parse().ok(),
+    }
+}
+
+/// `twig.h` is written by hand and its codes are written again here: every
+/// `TWIG_*` constant this crate declares is in the header with the same
+/// value, and every one the header `#define`s is declared here.
+#[test]
+fn constants_match_the_header() {
+    let header = include_str!("../../../bindings/c/include/twig.h");
+    let mut in_header = std::collections::BTreeMap::new();
+    let mut defined = Vec::new();
+    for line in header.lines() {
+        let line = line.split("//").next().unwrap().trim();
+        let (name, value) = match line.strip_prefix("#define ") {
+            Some(d) => {
+                let Some((name, value)) = d.split_once(' ') else { continue };
+                defined.push(name);
+                (name, value)
+            }
+            None => match line.split_once('=') {
+                Some((name, value)) => (name.trim(), value.trim_end_matches(',')),
+                None => continue,
+            },
+        };
+        if name.starts_with("TWIG_") {
+            in_header.insert(name, constant(value).unwrap_or_else(|| panic!("twig.h: {line}")));
+        }
+    }
+
+    let mut here = std::collections::BTreeMap::new();
+    for source in [include_str!("lib.rs"), include_str!("language.rs"), include_str!("meta.rs")] {
+        for line in source.lines() {
+            let Some(rest) = line.strip_prefix("pub const TWIG_") else { continue };
+            let (name, rest) = rest.split_once(':').unwrap();
+            let value = rest.split_once('=').unwrap().1.trim_end_matches(';');
+            here.insert(format!("TWIG_{name}"), constant(value).unwrap_or_else(|| panic!("{line}")));
+        }
+    }
+    assert!(here.len() > 40, "only {} constants read", here.len());
+
+    for (name, value) in &here {
+        assert_eq!(in_header.get(name.as_str()), Some(value), "{name} in twig.h");
+    }
+    for name in defined.iter().filter(|n| n.starts_with("TWIG_")) {
+        assert!(here.contains_key(*name), "{name} is in twig.h and not here");
+    }
+    assert_eq!(TWIG_ABI_VERSION, twig::ABI_VERSION);
+}
