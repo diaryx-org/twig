@@ -1,6 +1,6 @@
 //! Runtime languages: a host's table of C functions registered as a format,
 //! the answering end of the helper wire over such a table, and registration
-//! over a host's transport. Port of the runtime half of `src/c_abi.zig`.
+//! over a host's transport.
 
 use std::ffi::{c_char, c_int, c_void};
 use std::sync::Arc;

@@ -11,7 +11,7 @@
 //! section wrapping it).
 //!
 //! References and footnotes are never resolved here — `Link`/`Image` nodes
-//! carry a label string, and `Document.labels` holds the label -> node maps
+//! carry a label string, and `Document::labels` holds the label -> node maps
 //! consulted at render time.
 
 use std::collections::{HashMap, HashSet};
@@ -71,8 +71,7 @@ fn trim_verbatim(s: &[u8]) -> Vec<u8> {
         end -= 1;
     }
     if start > end {
-        // Zig would slice `s[1..0]` here (a panic); only reachable for " `"
-        // whose two trims overlap. Keep the empty result.
+        // The two trims overlap: `s` is " `". Nothing is left.
         return Vec::new();
     }
     s[start..end].to_vec()
@@ -143,7 +142,7 @@ fn get_list_start(marker: &[u8], numbering: Numbering) -> Option<u32> {
     }
 }
 
-/// Zig's `std.fmt.parseInt(u32, s, 10)` over a run of digits.
+/// A run of decimal digits.
 fn parse_u32(s: &[u8]) -> Option<u32> {
     let mut v: u32 = 0;
     if s.is_empty() {
@@ -1284,7 +1283,7 @@ impl<'a> TreeBuilder<'a> {
         let mut first_row = c.first_child;
         if let Some(fc) = c.first_child {
             if self.nodes[fc as usize].kind == Kind::Caption {
-                // The whole node is copied, id field included (as in Zig).
+                // The whole node is copied, id field included.
                 self.nodes[caption_id as usize] = self.nodes[fc as usize].clone();
                 first_row = self.nodes[fc as usize].next_sibling;
             }

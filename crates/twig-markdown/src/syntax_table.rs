@@ -1,5 +1,5 @@
 //! Markdown's surface spelling — the table set `Editor`'s authoring gestures
-//! consult. Port of `src/languages/markdown/syntax.zig`.
+//! consult.
 //!
 //! Markdown's authorable subset is not a property of the format: `~~x~~` reads
 //! back as a `delete` under `ParseOptions::strikethrough` and as literal tildes

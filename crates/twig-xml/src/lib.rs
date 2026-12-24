@@ -1,6 +1,5 @@
-//! XML: the entry point for this language module. Port of
-//! `src/languages/xml/xml.zig`. Wires the recursive-descent parser
-//! (`parser.rs`) and the serializer (`serializer.rs`) together.
+//! XML: the entry point for this language module. Wires the recursive-descent
+//! parser (`parser.rs`) and the serializer (`serializer.rs`) together.
 //!
 //! XML is entirely generic markup from the shared vocabulary's point of
 //! view — `container`/`comment`/`doctype`/`processing_instruction`/`cdata`/

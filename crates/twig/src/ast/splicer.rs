@@ -1,6 +1,5 @@
 //! The span-splice editor — Twig's reason for existing: precise, LOSSLESS
-//! in-place edits to a document, driven by the AST's byte spans. Port of
-//! `src/ast/splicer.zig`.
+//! in-place edits to a document, driven by the AST's byte spans.
 //!
 //! ── The one primitive ──────────────────────────────────────────────────────
 //! Everything reduces to `apply_checked(ops)`: build a new source buffer that
@@ -24,7 +23,7 @@
 //! edit reparses only the blocks it touched and splices them into the tree it
 //! had, wherever that is shown to give the tree a whole parse would
 //! ([`reparse`]); everywhere else, and for an edit a [`Check`] reads, it
-//! parses the whole document as before. Either way the tree is the same.
+//! parses the whole document. Either way the tree is the same.
 //!
 //! ── History ────────────────────────────────────────────────────────────────
 //! An undo step is the inverse ops of its edit and the host's caret blob, not
@@ -61,8 +60,7 @@ pub const MAX_UNDO: usize = 200;
 pub type KindTag = Tag;
 
 /// Why a reparse refused the edited source — the parser's own error, by name
-/// (Zig's `@errorName`, e.g. `MismatchedCloseTag`), which is what the CLI
-/// reports.
+/// (`MismatchedCloseTag`), which is what the CLI reports.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParseError {
     pub name: String,
@@ -81,9 +79,9 @@ impl fmt::Display for ParseError {
 }
 
 /// Source -> a freshly parsed `Document`. Boxed so the caller can pick the
-/// language at run time and close over its parse configuration (Zig's
-/// `ParseFn` + opaque `ctx`): an edited Markdown document reparses with the
-/// SAME extension flags it was first parsed with.
+/// language at run time and close over its parse configuration: an edited
+/// Markdown document reparses with the SAME extension flags it was first
+/// parsed with.
 pub type ParseFn = Box<dyn Fn(&[u8]) -> Result<Document, ParseError>>;
 
 /// Everything a splice can fail with.
@@ -108,7 +106,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// The Zig error name (`@errorName`).
+    /// The variant's name, which `Display` prints.
     pub fn name(&self) -> &str {
         match self {
             Error::NoNodeSpan => "NoNodeSpan",
@@ -250,9 +248,9 @@ impl Splicer {
 
     /// Have an edit reparse only the blocks it touched, through `fragment`
     /// (the format's [`twig_kit::Language::parse_fragment`] under this
-    /// splicer's parse configuration), and the whole document only where
-    /// that cannot be shown to give the same tree ([`reparse`]). `None`
-    /// reparses the whole document after every edit, as before.
+    /// splicer's parse configuration), and the whole document only where that
+    /// cannot be shown to give the same tree ([`reparse`]). `None` reparses
+    /// the whole document after every edit.
     pub fn set_fragment_parser(&mut self, fragment: Option<FragmentFn>) {
         self.fragment_fn = fragment;
     }

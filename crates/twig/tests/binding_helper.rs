@@ -1,5 +1,4 @@
-//! The FFI binding's own tests for this module (bindings/rust/twig/src/helper.rs),
-//! run unchanged against the pure-Rust crate as an outside consumer.
+//! `twig::helper`, as an outside consumer uses it.
 
 mod common;
 

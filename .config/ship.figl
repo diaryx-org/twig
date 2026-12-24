@@ -62,8 +62,8 @@ tag_starts
 # here. A change to what CI runs is an edit there and here.
 job
 > *
-> > # The engine (twig-doc), the CLI (twig-doc-cli), the C ABI (twig-capi)
-> > # and twig-meta.
+> > # The engine (twig-doc), the CLI (twig-doc-cli) and the C ABI
+> > # (twig-capi).
 > > id = test
 > > name = test
 > > run = cargo test --workspace --release

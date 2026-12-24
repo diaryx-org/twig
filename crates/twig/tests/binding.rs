@@ -1,10 +1,4 @@
-//! The drop-in proof: every test of the FFI binding crate `twig-doc` 4.x
-//! (`bindings/rust/twig/src/lib.rs`'s `mod tests`), run against the pure-Rust
-//! crate exactly as an external consumer would — `use twig::*`.
-//!
-//! A handful reached into the binding's private C layer (`ffi::…`,
-//! `to_flags`, `to_c`); those assertions are restated over the public API,
-//! each marked `// ported:` with what changed.
+//! The public API as an external consumer sees it — `use twig::*`.
 
 mod common;
 
@@ -14,7 +8,6 @@ use twig::*;
 fn markdown_extensions_are_the_markdown_rows_features() {
     let typed = twig_markdown::Extensions { math: true, highlight_colors: true, ..Default::default() };
     for row in [common::markdown(), common::gfm(), common::commonmark()] {
-        // ported: `to_flags` is private; its bits are `TWIG_MD_MATH | TWIG_MD_HIGHLIGHT_COLORS`.
         let _ = typed;
         assert_eq!(row.feature_flags(&["math", "highlight_colors"]), Ok((1 << 1) | (1 << 4)));
     }
@@ -29,7 +22,6 @@ fn markdown_extensions_are_the_markdown_rows_features() {
 
 #[test]
 fn abi_version_matches() {
-    // ported: there is no `ffi` layer; the compiled-against constant is it.
     assert_eq!(abi_version(), ABI_VERSION);
 }
 
@@ -150,8 +142,8 @@ fn serialize_to_takes_the_output_axis() {
 
 #[test]
 fn serialize_and_serialize_to_agree() {
-    // `serialize` is defined in terms of `serialize_to`, so the older
-    // spelling stays exact rather than merely similar.
+    // `serialize` is defined in terms of `serialize_to`, so the two stay exact
+    // rather than merely similar.
     let mut a = Document::parse_str("# hi\n", common::markdown()).expect("parse markdown");
     let mut b = Document::parse_str("# hi\n", common::markdown()).expect("parse markdown");
     for format in [common::markdown(), common::djot(), common::html()] {
@@ -161,8 +153,8 @@ fn serialize_and_serialize_to_agree() {
 
 #[test]
 fn every_format_is_a_target_that_names_it_back() {
-    // The subset invariant the Zig `targets` table enforces, restated at
-    // this layer: `Target::from` is total, and `as_format` round-trips it.
+    // Every format is a target: `Target::from` is total, and `as_format`
+    // round-trips it.
     for format in [common::djot(), common::markdown(), common::xml(), common::html()] {
         assert_eq!(Target::from(format).as_format(), Some(format));
     }
@@ -303,8 +295,8 @@ fn editor_edits_by_index_path() {
 #[test]
 fn flat_nodes_expose_element_name_and_attrs() {
     // A `<picture>` with a theme-switching `<source>`: the dark alternative
-    // lives only in the `<source>`'s attributes, which the snapshot now
-    // surfaces (both `<picture>` and `<source>` report `kind == "container"`).
+    // lives only in the `<source>`'s attributes, which the snapshot surfaces
+    // (both `<picture>` and `<source>` report `kind == "container"`).
     let src = "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"d.svg\"><img src=\"l.svg\" alt=\"x\"></picture>\n";
     let mut ed = common::new_ext(
         src.as_bytes(),
@@ -364,9 +356,8 @@ fn definitions_finds_what_a_walk_from_the_root_cannot() {
     kinds.sort_by(|a, b| a.as_str().cmp(b.as_str()));
     assert_eq!(kinds, vec![Kind::Footnote, Kind::Reference]);
 
-    // Each one knows where it stands. A link reference definition used
-    // to answer `0..0`, which left an editor unable to tell its lines
-    // from blank ones.
+    // Each one knows where it stands. A `0..0` would leave an editor unable to
+    // tell a definition's lines from blank ones.
     for d in &defs {
         let want = match d.kind {
             Kind::Footnote => 17..27,
@@ -376,8 +367,8 @@ fn definitions_finds_what_a_walk_from_the_root_cannot() {
         assert_eq!(d.span, want, "{} stands on its own bytes", d.kind);
     }
 
-    // None of them is reachable from the root — the property that made a
-    // whole-arena rescan the only way to find them.
+    // None of them is reachable from the root: a walk of the tree does not
+    // find them.
     let all = doc.nodes().expect("nodes");
     let root = all
         .iter()
@@ -647,7 +638,7 @@ fn diagnostics_refuse_a_target_with_no_serializer() {
     // per-node diagnosis of every node in the document.
     let mut doc = Document::parse_str("# hi\n", common::markdown()).expect("parse markdown");
     assert_eq!(doc.diagnostics(common::xml().target()), Err(Error::UnsupportedFormat));
-    // AsciiDoc has a serializer now, so it gets a per-node answer instead.
+    // AsciiDoc has a serializer, so it gets a per-node answer instead.
     assert!(doc.diagnostics(common::asciidoc().target()).is_ok());
 }
 
@@ -710,24 +701,22 @@ fn container_origin_separates_a_div_from_a_div() {
         .find(|n| n.name.as_deref() == Some("div"))
         .expect("a :::div container");
 
-    // Indistinguishable on every field that predates `origin`.
+    // Indistinguishable on every field but `origin`.
     assert_eq!(tag.kind, directive.kind);
     assert_eq!(tag.name, directive.name);
     assert_eq!(tag.directive_form, directive.directive_form);
     assert_eq!(tag.directive_form, Some(DirectiveForm::Container));
 
-    // And decidable now.
+    // And decidable by it.
     assert_eq!(tag.origin, Some(ContainerOrigin::Element));
     assert_eq!(directive.origin, Some(ContainerOrigin::Directive));
 }
 
 #[test]
 fn a_container_whose_body_is_text_says_so_in_text() {
-    // `<script>` and `<span>` used to be the same shape — a container over
-    // one `str` — and differ only in name, so an editor could not tell a
-    // JavaScript body from prose without its own tag list. The tokenizer
-    // knows: a raw-text or rcdata body is the node's `text`, and there
-    // are no children to step into.
+    // An editor tells a JavaScript body from prose by the node's shape, not by
+    // a tag list of its own. The tokenizer knows: a raw-text or rcdata body is
+    // the node's `text`, and there are no children to step into.
     let mut html = Editor::new(
         "<script>a < b</script><title>a &amp; b</title><span>a &amp; b</span>\n".as_bytes(),
         common::html(),
@@ -797,11 +786,10 @@ fn marker_span_is_what_a_rich_view_hides() {
 
 #[test]
 fn attrs_span_locates_the_attribute_block_a_heuristic_had_to_guess_at() {
-    // A Djot attribute line sits on its OWN line above the block it
-    // attaches to, so a consumer dropping the block has to drop that line
-    // too. Without this the extent was guessed at by scanning for `{`,
-    // which strands the line as a published paragraph when the guess
-    // misses — and the line names the audience.
+    // A Djot attribute line sits on its OWN line above the block it attaches
+    // to, so a consumer dropping the block has to drop that line too. A guess
+    // at the extent, by scanning for `{`, strands the line as a published
+    // paragraph when it misses — and the line names the audience.
     let src = "{.vis .family}\nheld back\n\nplain\n";
     let mut doc = Document::parse(src.as_bytes(), common::djot()).expect("parse");
     let nodes = doc.nodes().expect("nodes");
@@ -846,11 +834,11 @@ fn line_prefix_is_none_on_a_continuation_line() {
 
 #[test]
 fn a_caret_at_a_blocks_end_is_in_that_block_in_both_formats() {
-    // The divergence this API exists for. Djot ends a paragraph's span
-    // AFTER its newline and Markdown BEFORE it, so under half-open
-    // containment offset 1 — the caret you get by pressing End on line one,
-    // the commonest caret position there is — resolved to the paragraph
-    // through Djot and to the root through Markdown.
+    // The divergence this API exists for. Djot ends a paragraph's span AFTER
+    // its newline and Markdown BEFORE it, so under half-open containment
+    // offset 1 — the caret you get by pressing End on line one, the commonest
+    // caret position there is — resolves to the paragraph through Djot and to
+    // the root through Markdown.
     for_both_formats("a\n\nb\n", |doc, format| {
         for offset in [0usize, 1, 3, 4] {
             let hit = doc
@@ -979,7 +967,7 @@ fn set_block_opens_a_heading_on_a_blank_line() {
 
 #[test]
 fn set_block_refuses_a_blank_line_inside_a_code_block() {
-    // `innermostBlock` reports nothing here exactly as it does between
+    // `innermost_block` reports nothing here exactly as it does between
     // blocks; only the line's owner tells them apart. Writing `# ` in would
     // add no heading and corrupt the listing.
     for format in [common::markdown(), common::djot()] {
@@ -999,9 +987,9 @@ fn set_block_refuses_a_blank_line_inside_a_code_block() {
 
 #[test]
 fn task_items_report_their_checkbox_state() {
-    // Twig would WRITE a checkbox and not read one back, so a consumer
-    // rendering a clickable box re-derived the state by scanning for `[x]`.
-    // A capital `[X]` is checked too, which that scan misses.
+    // The state of a task item is read off its node, so a consumer rendering a
+    // clickable box need not scan for `[x]`. A capital `[X]` is checked too,
+    // which such a scan misses.
     for_both_formats("- [ ] a\n- [x] b\n- [X] c\n- d\n", |doc, format| {
         let nodes = doc.nodes().expect("nodes");
         let states: Vec<Option<bool>> = nodes
@@ -1817,10 +1805,9 @@ fn editor_insert_link_wraps_and_repoints() {
 
 #[test]
 fn editor_insert_link_repoints_an_autolink() {
-    // The regression: an autolink is a `url`/`email` node whose text IS its
-    // destination. Read as ordinary text, a caret inside it spliced a whole
-    // new link into the middle of the old URL —
-    // `see <https<https://y.dev>://x.dev> ok`.
+    // An autolink is a `url`/`email` node whose text IS its destination. Read
+    // as ordinary text, a caret inside it would splice a whole new link into
+    // the middle of the old URL — `see <https<https://y.dev>://x.dev> ok`.
     for format in [common::markdown(), common::djot()] {
         let mut ed = Editor::new_str("see <https://x.dev> ok\n", format).expect("editor");
         ed.insert_link(10, 10, "https://y.dev").expect("re-point");
@@ -2980,9 +2967,8 @@ fn builder_lists_round_trip_to_markdown() {
 #[test]
 fn builder_rejects_invalid_kind_and_id() {
     let mut b = Builder::new().expect("builder");
-    // ported: the raw-code guard on `add` (a payload kind through the void
-    // entry point) is unrepresentable without the C layer — `VoidKind` has no
-    // such variant. The id guards are what remains observable.
+    // A payload kind cannot reach `add`: `VoidKind` has no such variant. The
+    // id guards are what is left to observe.
 
     // A root id past the end can't be rendered.
     assert_eq!(b.render_html(NodeId(4242)), Err(Error::InvalidArgument));
@@ -3060,10 +3046,9 @@ fn all_gestures() -> Vec<Gesture> {
 
 #[test]
 fn the_wire_space_ends_where_the_sweep_does() {
-    // ported: the C wire codes (`to_c`, `twig_format_supports`) are gone with
-    // the C layer. What stays checkable is that the sweep names every
-    // gesture once — 35 of them, the wire's 0..=34 — and that each one gets
-    // an answer from every compiled format without panicking.
+    // The sweep names every gesture once — 35 of them, the C ABI's 0..=34 —
+    // and each one gets an answer from every compiled format without
+    // panicking.
     let all = all_gestures();
     let mut shapes: Vec<String> =
         all.iter().map(|g| format!("{g:?}").split('(').next().unwrap().to_string()).collect();
@@ -3107,9 +3092,8 @@ fn supports_answers_per_gesture_where_authorable_cannot() {
     assert!(common::html().supports(Gesture::InsertLink));
     assert!(!common::html().supports(Gesture::ToggleTaskItem));
     assert!(!common::html().supports(Gesture::InsertFootnote));
-    // The nine that used to answer nothing at all: HTML has a table its
-    // parser reads and no spelling to write one back with, no blank-line
-    // block separation, and no numbered list marker.
+    // HTML has a table its parser reads and no spelling to write one back
+    // with, no blank-line block separation, and no numbered list marker.
     assert!(!common::html().supports(Gesture::TableInsertRow));
     assert!(!common::html().supports(Gesture::TableSetAlignment));
     assert!(!common::html().supports(Gesture::SplitBlock));
@@ -3158,10 +3142,8 @@ fn supports_answers_per_gesture_where_authorable_cannot() {
 
 #[test]
 fn supports_agrees_with_what_the_editor_then_does() {
-    // The pin at this layer: for the gestures whose refusal an `Editor`
-    // can be made to demonstrate, the query's answer is the call's answer.
-    // Zig covers the full (format x gesture) sweep; what's checked here is
-    // that the Rust decode reaches the same question.
+    // The pin at this layer: for the gestures whose refusal an `Editor` can be
+    // made to demonstrate, the query's answer is the call's answer.
     for fmt in [common::djot(), common::markdown(), common::html()] {
         let mut ed = Editor::new_str("ab\n", fmt).expect("editor");
         let claimed = fmt.supports(Gesture::ToggleInline(InlineKind::Mark));
@@ -3183,8 +3165,8 @@ fn supports_agrees_with_what_the_editor_then_does() {
     }
 
     // The destructive one, spelled out: an HTML `<table>` extracts as a grid
-    // and cannot be written back, so the refusal has to arrive before
-    // anything is spliced. A `Ok(())` here once meant a destroyed table.
+    // and cannot be written back, so the refusal has to arrive before anything
+    // is spliced. An `Ok(())` here would mean a destroyed table.
     let src = "<table><tr><td>a</td></tr></table>";
     let mut ed = Editor::new_str(src, common::html()).expect("editor");
     assert!(!common::html().supports(Gesture::TableInsertRow));
@@ -3199,9 +3181,8 @@ fn supports_agrees_with_what_the_editor_then_does() {
 
 #[test]
 fn supports_rides_the_gestures_own_kind_space() {
-    // ported: the `(gesture, kind)` wire pairs and the C side's rejection of
-    // mismatched ones are gone with the C layer; the Rust types make the
-    // mismatches unrepresentable. The per-kind answers are what remain.
+    // The Rust types make a mismatched `(gesture, kind)` pair unrepresentable.
+    // The per-kind answers are what is left to check.
     assert!(common::markdown().supports(Gesture::ToggleBlockContainer(BlockContainerKind::BulletList)));
     assert!(common::markdown().supports(Gesture::ToggleInline(InlineKind::Emph)));
     assert!(!common::markdown().supports(Gesture::ToggleInline(InlineKind::Superscript)));

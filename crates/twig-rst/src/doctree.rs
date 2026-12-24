@@ -1,5 +1,5 @@
 //! The docutils pseudo-XML *doctree* codec — the comparison format the rST
-//! conformance harness is built on. Port of `src/languages/rst/doctree.zig`.
+//! conformance harness is built on.
 //!
 //! ── Why a codec and not a printer ──────────────────────────────────────────
 //! Every one of the 713 vendored cases expects a docutils DOCTREE, dumped by
@@ -473,8 +473,8 @@ fn decode_numbering(attrs: &[KeyVal]) -> Option<ListNumbering> {
     }
 }
 
-/// Zig's `std.fmt.parseInt(u32, raw, 10)`: an optional `+`, decimal digits
-/// (underscores allowed between digits), no overflow.
+/// A `u32`: an optional `+`, decimal digits (underscores allowed between
+/// digits), no overflow.
 fn parse_u32(raw: &[u8]) -> Option<u32> {
     let (negative, digits) = match raw.first() {
         Some(b'+') => (false, &raw[1..]),
@@ -712,7 +712,7 @@ pub enum DecodeError {
 }
 
 impl DecodeError {
-    /// Zig's `@errorName`.
+    /// The variant's name.
     pub fn name(self) -> &'static str {
         match self {
             DecodeError::NoRoot => "NoRoot",
@@ -914,7 +914,7 @@ pub enum EncodeError {
 }
 
 impl EncodeError {
-    /// Zig's `@errorName`.
+    /// The variant's name.
     pub fn name(self) -> &'static str {
         "UnrepresentableKind"
     }

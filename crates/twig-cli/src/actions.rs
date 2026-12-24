@@ -360,7 +360,7 @@ fn resolve_locator(doc: &Document, locator: &str, stderr: &mut dyn Write) -> Res
     }
 }
 
-/// The Zig error name a failed file operation prints as (`{t}`).
+/// The name a failed file operation is reported by.
 pub fn io_error_name(e: &std::io::Error) -> &'static str {
     use std::io::ErrorKind as K;
     match e.kind() {

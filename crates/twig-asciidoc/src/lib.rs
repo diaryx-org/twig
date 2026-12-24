@@ -1,5 +1,5 @@
 //! AsciiDoc: the parser, the conformance harness that judges it, and the ASG
-//! codec both compare through. Port of `src/languages/asciidoc/asciidoc.zig`.
+//! codec both compare through.
 
 pub(crate) use twig_kit::{ast, document, span};
 pub(crate) use twig_kit::Error;

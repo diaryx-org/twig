@@ -1,10 +1,4 @@
-//! Markdown: CommonMark 0.31.2 plus extensions. Port of
-//! `src/languages/markdown/`.
-//!
-//! Ownership while porting: the PARSER owner owns this file and
-//! `block.rs`, `inline.rs`, `entities.rs`, `attributes.rs`, `highlight.rs`,
-//! `options.rs`; the PRINTING owner owns `serializer.rs`, `html.rs`,
-//! `conformance.rs`, `gfm_conformance.rs`. Keep every `mod` line below.
+//! Markdown: CommonMark 0.31.2 plus extensions.
 
 pub(crate) use twig_kit::{ast, attrs_writer, document, span};
 pub(crate) use twig_kit::Error;

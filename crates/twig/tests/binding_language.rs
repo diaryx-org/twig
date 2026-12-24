@@ -1,5 +1,4 @@
-//! The FFI binding's own tests for this module (bindings/rust/twig/src/language.rs),
-//! run unchanged against the pure-Rust crate as an outside consumer.
+//! `twig::language`, as an outside consumer uses it.
 
 mod common;
 
@@ -269,7 +268,7 @@ mod common;
     }
 
 
-/// The binding's private JSON string writer, which its tests reach for.
+/// Write `s` as a JSON string.
 fn json_string(s: &str, out: &mut String) {
     out.push('"');
     for c in s.chars() {

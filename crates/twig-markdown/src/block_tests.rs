@@ -1,5 +1,5 @@
-//! `block.zig`'s and `markdown.zig`'s unit tests, ported. They run the full
-//! pipeline (`parse`), so ids are compacted.
+//! The block parser's tests. They run the full pipeline (`parse`), so ids are
+//! compacted.
 
 use super::*;
 use crate::ast::{Alignment, Ast, InlineMark, Kind, NodeId, Tag, TextLeafKind};
@@ -114,8 +114,6 @@ fn html_on() -> ParseOptions {
     ParseOptions { html_elements: true, ..opts() }
 }
 
-// ── markdown.zig ─────────────────────────────────────────────────────────
-
 #[test]
 fn parse_produces_a_doc_with_a_paragraph() {
     let d = pr("hello world\n");
@@ -148,8 +146,6 @@ fn samples_parse() {
         assert_eq!(d.span(d.ast.root).end, s.len());
     }
 }
-
-// ── block.zig ────────────────────────────────────────────────────────────
 
 #[test]
 fn atx_heading() {

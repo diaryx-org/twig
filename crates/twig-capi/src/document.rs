@@ -1,6 +1,5 @@
 //! `TwigDocument` — a one-shot parse, or a borrowed view of an editor's live
-//! tree — and the whole `twig_document_*` read surface. Port of the document
-//! half of `src/c_abi.zig`.
+//! tree — and the whole `twig_document_*` read surface.
 
 use std::ffi::c_int;
 
@@ -15,7 +14,7 @@ use crate::*;
 /// The opaque C handle.
 pub enum TwigDocument {}
 
-/// What a handle is a view OF (`DocumentView` in Zig).
+/// What a handle is a view OF.
 pub(crate) enum View {
     /// A parse the handle owns, with the format and config it was made under.
     Owned(Box<reg::ParsedDoc>),
@@ -106,7 +105,7 @@ fn kind_name(d: &Document, id: NodeId) -> *const c_char {
     kind_cstr(d.ast.nodes[id as usize].kind.kind_name())
 }
 
-/// `flatMatch`.
+/// The node `id` as a match.
 pub(crate) fn flat_match(d: &Document, id: NodeId) -> TwigQueryMatch {
     let cs = d.content_span(id);
     TwigQueryMatch {
@@ -118,7 +117,7 @@ pub(crate) fn flat_match(d: &Document, id: NodeId) -> TwigQueryMatch {
     }
 }
 
-/// `buildQueryMatches`; `None` for a malformed selector.
+/// Every match of `selector`; `None` for a malformed one.
 pub(crate) fn build_query_matches(d: &Document, selector: &[u8]) -> Option<Vec<TwigQueryMatch>> {
     let sel = select::parse(selector).ok()?;
     Some(
@@ -142,7 +141,7 @@ fn bytes_ptr(b: Option<&[u8]>) -> (*const u8, usize) {
     }
 }
 
-/// `flatNodeOf`, with the attributes left for `fill_attrs`.
+/// One snapshot row, its attributes left for `fill_attrs`.
 fn flat_node_of(d: &Document, arena_id: NodeId, id: u32, parent: u32, first_child: u32, next_sibling: u32) -> TwigFlatNode {
     use engine::Kind as K;
     let kind = &d.ast.nodes[arena_id as usize].kind;
@@ -234,7 +233,7 @@ fn flat_node_of(d: &Document, arena_id: NodeId, id: u32, parent: u32, first_chil
     }
 }
 
-/// `fillAttrs`: every snapshot node's attributes in one `TwigKeyVal` buffer,
+/// Every snapshot node's attributes in one `TwigKeyVal` buffer,
 /// each node pointed at its slice. `order[i]` is the arena id of `buf[i]`.
 /// The key/value pointers borrow the AST payload.
 fn fill_attrs(d: &Document, buf: &mut [TwigFlatNode], order: &[NodeId]) -> Vec<TwigKeyVal> {
@@ -556,7 +555,7 @@ pub unsafe extern "C" fn twig_document_line_prefix(doc: *mut TwigDocument, offse
     })
 }
 
-/// `linePrefixInto`.
+/// The prefix a line after `offset`'s carries, blank or continuing.
 unsafe fn line_prefix_into(
     doc: *mut TwigDocument,
     offset: usize,
@@ -611,7 +610,7 @@ pub unsafe extern "C" fn twig_document_blank_line_prefix(
     unsafe { line_prefix_into(doc, offset, out_ptr, out_len, out_columns, true) }
 }
 
-/// `cellExtent`.
+/// A cell's row or column span.
 unsafe fn cell_extent(doc: *mut TwigDocument, node_id: u32, out: *mut u32, rows: bool) -> TwigStatus {
     guard(|| {
         let Some(h) = (unsafe { handle(doc) }) else { return TWIG_STATUS_INVALID_ARGUMENT };

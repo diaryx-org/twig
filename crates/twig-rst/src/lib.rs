@@ -1,6 +1,4 @@
 //! reStructuredText — the conformance harness, the parser, and THE SCOPE LINE.
-//! Port of `src/languages/rst/rst.zig` (whose module doc is the full scope
-//! statement; the essentials are kept here).
 //!
 //! There is no `format` registry entry for rST yet — the registry is a claim
 //! of capability, and the parser covers only a first slice (see `parser`).

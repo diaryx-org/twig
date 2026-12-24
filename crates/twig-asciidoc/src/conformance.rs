@@ -1,5 +1,4 @@
-//! The AsciiDoc TCK conformance harness — port of
-//! `src/languages/asciidoc/conformance.zig`. Runs the vendored TCK corpus
+//! The AsciiDoc TCK conformance harness. Runs the vendored TCK corpus
 //! (`testdata/asciidoc-tck-corpus.json`, 13 cases from the AsciiDoc Language
 //! Working Group's `asciidoc-tck`) and twig's own authored corpus
 //! (`testdata/asciidoc-twig-corpus.json`, validated against the official ASG

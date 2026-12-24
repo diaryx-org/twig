@@ -1,5 +1,5 @@
 //! What a format's *surface syntax* looks like — the spelling knowledge the
-//! authoring gestures in `ast/editor.rs` need. Port of `src/syntax.zig`.
+//! authoring gestures in `ast/editor.rs` need.
 //!
 //! ── Why this is a table and not a switch ───────────────────────────────────
 //! Twig's formats are RAGGED: every one of them parses and renders, but they
@@ -22,9 +22,8 @@
 //! `Syntax::validate` holds a table to the rules that are facts about its
 //! bytes.
 //!
-//! `Syntax` names no format and imports no language module; `format.rs`'s
-//! registry binds a format to its table. The per-language tables live beside
-//! this file as `syntax/<lang>.rs`.
+//! `Syntax` names no format and imports no language module; a language crate
+//! holds its own table (its `syntax_table.rs`) and hands it over with its row.
 
 
 use std::any::Any;
@@ -301,7 +300,7 @@ impl FootnoteSpelling {
     }
 }
 
-/// The delimiter cell per column alignment (Zig's `EnumArray(Alignment, …)`).
+/// The delimiter cell per column alignment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct AlignmentCells {
     pub default: &'static [u8],
@@ -339,7 +338,7 @@ impl AlignmentCells {
     }
 }
 
-/// Every alignment in declaration order (Zig's `std.enums.values(Alignment)`).
+/// Every alignment in declaration order.
 pub const ALIGNMENTS: [Alignment; 4] = [Alignment::Default, Alignment::Left, Alignment::Right, Alignment::Center];
 
 /// How a format spells a PIPE TABLE's skeleton.
@@ -477,17 +476,14 @@ pub type RenderBlockFn = fn(&Syntax, &Ast, NodeId, &mut Vec<u8>) -> Result<(), E
 pub type SpellsAutolinkFn = fn(&Syntax, &[u8]) -> bool;
 
 /// How a table renders a literal: by its own alphabet (the shared
-/// [`render_text_by_alphabet`]), or by a function of its own. Zig compares
-/// the function pointer against `renderTextByAlphabet`; the enum makes that
-/// identity explicit.
+/// [`render_text_by_alphabet`]), or by a function of its own.
 #[derive(Clone, Copy, Debug)]
 pub enum TextRenderer {
     Alphabet,
     Custom(RenderTextFn),
 }
 
-/// What a runtime language's renderers find it by (Zig's
-/// `renderer_context: ?*const anyopaque`). Never crosses as JSON.
+/// What a runtime language's renderers find it by. Never crosses as JSON.
 pub type RendererContext = &'static (dyn Any + Send + Sync);
 
 /// One format's surface spelling. Every field defaults to "can't spell it", so
@@ -633,7 +629,7 @@ pub fn render_text_by_alphabet(syntax: &Syntax, text: &[u8], position: TextPosit
 }
 
 /// The fragment a whole-tree serializer needs to print exactly `root` and its
-/// descendants: the tree re-rooted there (Zig's `renderBlockVia` shallow copy).
+/// descendants: the tree re-rooted there.
 pub fn fragment(ast: &Ast, root: NodeId) -> Ast {
     let mut f = ast.clone();
     f.root = root;

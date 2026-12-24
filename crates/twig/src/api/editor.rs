@@ -1,7 +1,6 @@
-//! [`Editor`] — the span-splice editor and its authoring gestures. Port of the
-//! `twig_editor_*` half of `src/c_abi.zig` over `ast::editor::Editor`: what is
-//! left at this layer is the locator resolution, the error map and the
-//! `Change` read-back.
+//! [`Editor`] — the span-splice editor and its authoring gestures. A layer
+//! over `ast::editor::Editor`: what is here is the locator resolution, the
+//! error map and the `Change` read-back.
 
 use std::marker::PhantomData;
 use std::ops::Range;
@@ -129,7 +128,6 @@ pub struct Editor {
     editor: EngineEditor,
 }
 
-/// `statusOfEditorError`.
 fn editor_error(e: engine_editor::Error) -> Error {
     use engine_editor::Error as E;
     match e {
@@ -151,7 +149,6 @@ fn editor_error(e: engine_editor::Error) -> Error {
     }
 }
 
-/// `statusOfLocatorError`.
 fn locator_error(e: locator::Error) -> Error {
     match e {
         locator::Error::InvalidLocator => Error::InvalidArgument,
@@ -160,7 +157,7 @@ fn locator_error(e: locator::Error) -> Error {
     }
 }
 
-/// `statusOfSplicerError`: anything not named is the parser rejecting the
+/// Anything not named is the parser rejecting the
 /// edited document, already rolled back.
 fn splicer_error(e: splicer::Error) -> Error {
     match e {
@@ -197,7 +194,7 @@ impl Editor {
         Self::create(input, format, flags)
     }
 
-    /// `twig_editor_create_ext`: the parser and the spelling come from the
+    /// The parser and the spelling come from the
     /// same registry row under the same config, so a gesture writes exactly
     /// what the editor's own reparse reads back.
     fn create(input: &[u8], format: Format, flags: u32) -> Result<Self, Error> {
@@ -220,7 +217,7 @@ impl Editor {
         &mut self.editor.splicer
     }
 
-    /// `applyEdit`: resolve `locator` against the current tree and run `op`.
+    /// Resolve `locator` against the current tree and run `op`.
     fn apply_located(
         &mut self,
         locator: &str,
@@ -461,7 +458,7 @@ impl Editor {
 
     // ── gestures ────────────────────────────────────────────────────────────
 
-    /// Run a gesture and read back the change it made (`.?` in Zig: every
+    /// Run a gesture and read back the change it made (every
     /// successful gesture but the documented no-ops leaves one).
     fn gesture(&mut self, op: impl FnOnce(&mut EngineEditor) -> Result<(), engine_editor::Error>) -> Result<Change, Error> {
         op(&mut self.editor).map_err(editor_error)?;

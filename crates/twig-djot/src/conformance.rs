@@ -1,5 +1,5 @@
 //! Runs the vendored djot.js conformance corpus (`testdata/*.test`) against
-//! `parse` + `html`. Port of `conformance.zig`.
+//! `parse` + `html`.
 //!
 //! Each file is prose with embedded fenced blocks:
 //!
@@ -14,11 +14,11 @@
 //! opened by a line of 3+ backticks optionally followed by an "options"
 //! string, closed by a line starting with AT LEAST as many backticks as the
 //! opener. `options` containing `a` means "compare against djot.js's AST
-//! pretty-printer" — a djot.js-internal debug format this port doesn't
+//! pretty-printer" — a djot.js-internal debug format this crate doesn't
 //! reproduce: those cases are skipped here and their behaviours asserted
-//! natively (see `mod.rs` and `parser.rs` tests).
+//! natively (see the tests in `lib.rs` and `parser.rs`).
 
-/// The vendored fixture files, in the order `conformance.zig` lists them.
+/// The vendored fixture files.
 pub const TEST_FILES: &[&str] = &[
     "attributes.test",
     "block_quote.test",

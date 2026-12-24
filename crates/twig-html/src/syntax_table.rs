@@ -1,4 +1,4 @@
-//! HTML's surface spelling. Port of `src/languages/html/syntax.zig`.
+//! HTML's surface spelling.
 //!
 //! HTML has no `**`, no `> ` prefix, no fence — but it spells seven of the
 //! nine inline marks with a plain element pair, and the HTML parser reads every

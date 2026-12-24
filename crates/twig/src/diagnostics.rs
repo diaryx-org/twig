@@ -1,6 +1,5 @@
 //! What a conversion loses: per kind and per node, how much of the tree
-//! survives a round trip through a target format. Port of
-//! `src/diagnostics.zig` — see its header for the argument.
+//! survives a round trip through a target format.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};

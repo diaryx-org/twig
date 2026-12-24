@@ -1,8 +1,6 @@
 //! The two format axes ([`Format`], [`Target`] — the registry's handles,
-//! re-exported from [`crate::format`]), the authoring vocabulary
-//! ([`Gesture`] and the kinds it carries), and the version surface. Port of
-//! the `twig_format_*` half of `src/c_abi.zig` and of the binding's matching
-//! types.
+//! re-exported from [`crate::format`]), the authoring vocabulary ([`Gesture`]
+//! and the kinds it carries), and the version surface.
 
 use crate::ast::editor as engine_editor;
 use crate::format as reg;
@@ -204,7 +202,7 @@ impl Gesture {
     }
 }
 
-/// The parse config `flags` say over `fmt`'s row (`configFromFlags`).
+/// The parse config `flags` say over `fmt`'s row.
 pub(crate) fn config_from_flags(fmt: Format, flags: u32) -> reg::ParseConfig {
     reg::ParseConfig::for_features(fmt, flags)
 }
@@ -238,9 +236,9 @@ pub fn version() -> Version {
     }
 }
 
-/// The ABI contract version this crate's surface mirrors. There is no C
-/// layer under this crate any more; it is kept so code that checks it keeps
-/// compiling, and always agrees with [`abi_version`].
+/// The ABI contract version this crate's surface mirrors. There is no C layer
+/// under this crate: it is here for code that checks it, and always agrees
+/// with [`abi_version`].
 pub const ABI_VERSION: u32 = 6;
 
 /// The ABI contract version of the "linked library" — this crate itself, so

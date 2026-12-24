@@ -1,5 +1,5 @@
 //! The colour vocabulary of `==🔴 text==` — Obsidian's coloured highlights
-//! (`ParseOptions::highlight_colors`). Port of `highlight.zig`.
+//! (`ParseOptions::highlight_colors`).
 //!
 //! A large-circle emoji immediately after the opening `==` names the
 //! highlight's colour. The emoji is SPELLING: the parser strips it and

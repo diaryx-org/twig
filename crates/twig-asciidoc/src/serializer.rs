@@ -1,6 +1,5 @@
 //! Twig's shared `Ast` -> AsciiDoc text — `convert -o asciidoc`, and
-//! `-o canonical` for a document that came from AsciiDoc. Port of
-//! `src/languages/asciidoc/serializer.zig`.
+//! `-o canonical` for a document that came from AsciiDoc.
 //!
 //! A structural printer: one stable spelling per node kind, never a
 //! source-preserving re-emit. It reads only MEANING plus the `Document`'s

@@ -1,7 +1,6 @@
 //! Languages registered at runtime: a format twig did not compile in, carried
-//! by a table of functions that parse into the node table (`ast/table.rs`)
-//! and print from it. Port of `src/runtime.zig`;
-//! `docs/proposals/runtime-languages.md` is the argument.
+//! by a table of functions that parse into the node table (`ast/table.rs`) and
+//! print from it. `docs/proposals/runtime-languages.md` is the argument.
 //!
 //! ── What a registration becomes ────────────────────────────────────────────
 //! Rows like any other. [`register`] hands back a `Format`
@@ -95,7 +94,7 @@ pub enum Render<'a> {
 }
 
 impl Render<'_> {
-    /// The Zig tag name, which messages print.
+    /// The renderer's name, as the wire and messages spell it.
     pub fn tag_name(&self) -> &'static str {
         match self {
             Render::RenderText { .. } => "render_text",
@@ -118,8 +117,7 @@ pub fn position_from_name(s: &[u8]) -> Option<TextPosition> {
     TextPosition::ALL.into_iter().find(|p| position_name(*p).as_bytes() == s)
 }
 
-/// A language function: its answer, or its reason (Zig's `diag` writer
-/// beside `error.LanguageFailed`; may be empty).
+/// A language function: its answer, or its reason, which may be empty.
 pub type LanguageFn = Box<dyn Fn(&Call, &[u8]) -> Result<Vec<u8>, String> + Send + Sync>;
 pub type RenderFn = Box<dyn Fn(&Call, &Render) -> Result<Vec<u8>, String> + Send + Sync>;
 
@@ -833,7 +831,7 @@ thread_local! {
 
 /// Why the most recent failed call into a runtime language on this thread
 /// failed: the language's own message, or the table rule its output broke.
-/// Truncated, as Zig's buffer is, at 1024 bytes.
+/// Truncated at 1024 bytes.
 pub fn last_failure() -> String {
     FAILURE.with(|f| lossy(&f.borrow()))
 }
@@ -1154,7 +1152,6 @@ fn check_row_names(
         if e.bytes().any(|c| c.is_ascii_uppercase()) {
             return Err(refuse(diag, format!("{name}: the extension \"{e}\" is written in lowercase")));
         }
-        // Zig probes `x.<ext>` in an 80-byte buffer.
         if e.len() + 2 > 80 {
             return Err(refuse(diag, format!("{name}: the extension \"{e}\" is too long")));
         }

@@ -1,4 +1,4 @@
-//! `Document` -> XML text. Port of `src/languages/xml/serializer.zig`.
+//! `Document` -> XML text.
 //!
 //! Re-derives generic, always-valid XML from the tree alone, which happens to
 //! be byte-identical to the source for already-canonical input
@@ -50,7 +50,7 @@ fn write_attrs(attrs: &Attrs, out: &mut Vec<u8>) {
 
 /// The tree holds a kind XML has no spelling for — a semantic one (`heading`,
 /// `link`, ...) that only a built or converted tree, never this parser's, can
-/// contain. Zig's `error.UnsupportedNode`.
+/// contain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UnsupportedNode;
 
@@ -131,7 +131,7 @@ pub fn serialize_into(doc: &Document, out: &mut Vec<u8>) -> Result<(), Unsupport
     serialize_node(doc, doc.ast.root, out)
 }
 
-/// Serialize the whole tree to an owned buffer (Zig's `serializeAlloc`).
+/// Serialize the whole tree to an owned buffer.
 pub fn serialize(doc: &Document) -> Result<Vec<u8>, UnsupportedNode> {
     let mut out = Vec::new();
     serialize_into(doc, &mut out)?;

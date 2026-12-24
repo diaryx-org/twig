@@ -1,10 +1,9 @@
-//! The AsciiDoc TCK's ASG (Abstract Semantic Graph) codec — port of
-//! `src/languages/asciidoc/asg.zig`. `decode` turns one expected ASG (a corpus
-//! case's `asg`) into twig's shared `Document`; `encode` turns a `Document` —
-//! decoded or parsed — back. The conformance harness asserts
-//! `encode(decode(x)) == x` and `encode(parse(x.adoc)) == x`, structurally
-//! (`json_value_eql`): JSON has no canonical key order, so objects compare as
-//! unordered key sets.
+//! The AsciiDoc TCK's ASG (Abstract Semantic Graph) codec. `decode` turns one
+//! expected ASG (a corpus case's `asg`) into twig's shared `Document`;
+//! `encode` turns a `Document` — decoded or parsed — back. The conformance
+//! harness asserts `encode(decode(x)) == x` and `encode(parse(x.adoc)) == x`,
+//! structurally (`json_value_eql`): JSON has no canonical key order, so
+//! objects compare as unordered key sets.
 //!
 //! ── Location ────────────────────────────────────────────────────────────────
 //! The ASG carries a location on EVERY node, as an inclusive
@@ -1357,8 +1356,8 @@ impl<'d, 'o> Encoder<'d, 'o> {
                 self.loc(id);
                 self.w.end_object();
             }
-            // A footnote definition is written at its reference; anything
-            // else has no ASG reading (`unreachable` in the Zig).
+            // A footnote definition is written at its reference; anything else
+            // has no ASG reading.
             _ => {}
         }
     }
@@ -1688,8 +1687,8 @@ impl<'d, 'o> Encoder<'d, 'o> {
                     if *lk == TextLeafKind::Email {
                         let mut t = b"mailto:".to_vec();
                         t.extend_from_slice(text);
-                        // The Zig formats into a 512-byte buffer and falls
-                        // back to the bare address when it does not fit.
+                        // An address too long for a 512-byte target is written
+                        // bare.
                         if t.len() > 512 {
                             t = text.clone();
                         }
@@ -1740,7 +1739,7 @@ impl<'d, 'o> Encoder<'d, 'o> {
                     self.loc(id);
                     self.w.end_object();
                 }
-                // No ASG reading (`unreachable` in the Zig).
+                // No ASG reading.
                 TextLeafKind::Symb | TextLeafKind::DisplayMath | TextLeafKind::CitationReference => {}
             },
             Kind::Link(l) => {

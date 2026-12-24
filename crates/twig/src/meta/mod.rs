@@ -9,10 +9,8 @@
 //! leaves in its source is spliced back between the block's fences. Every
 //! byte outside the body, the fences included, is the host's as it was.
 //!
-//! This is what fig's `Embed` did before 6.0, which took embedding out of fig
-//! (fig's `docs/migrating-to-6.md`, "Embedding has left fig"). It was the
-//! `twig-meta` crate; it is core's now, so that every parse can honour a
-//! document's own `twig` settings ([`settings`]): `Document::parse`,
+//! It is part of twig rather than a crate over it so that every parse can
+//! honour a document's own `twig` settings ([`settings`]): `Document::parse`,
 //! `Editor::new` and the CLI read a document as its frontmatter asks. See
 //! `docs/proposals/fig-in-twig.md`.
 //!
@@ -253,9 +251,8 @@ fn register_bundled() {
 }
 
 /// The fig dialect a fence's language tag names, or `None` when fig has none
-/// registered under it. Tags are matched case-insensitively, and the
-/// spellings fig's `Embed` read before 6.0 still read: `fig` is figl, `yml`
-/// is YAML.
+/// registered under it. Tags are matched case-insensitively, and two short
+/// spellings are read: `fig` is figl, `yml` is YAML.
 pub fn dialect_for(lang: &str) -> Option<fig::Format> {
     register_bundled();
     let lower = lang.to_ascii_lowercase();

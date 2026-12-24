@@ -1,7 +1,7 @@
 //! Twig: parse, query, edit, and losslessly round-trip Djot, Markdown, HTML,
 //! XML, and AsciiDoc documents — in pure Rust.
 //!
-//! The crate is organised like the Zig implementation it replaces:
+//! How the crate is organised:
 //!
 //! - [`ast`] — the shared node vocabulary and the tree-level operations
 //!   (selectors, the splicer, the editor).

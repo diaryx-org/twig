@@ -1,4 +1,4 @@
-//! AsciiDoc — the parser. Port of `src/languages/asciidoc/parser.zig`.
+//! AsciiDoc — the parser.
 //!
 //! Source bytes to twig's shared `Ast`, judged by `conformance.rs`'s corpus
 //! comparison (`asg::encode(parse(source)) == case.asg`, structurally)
@@ -50,7 +50,7 @@ use crate::document::{Bullet, ContainerOrigin, Document, OrderedDelim, Spelling}
 use twig_kit::entities;
 use crate::span::Span;
 
-// ── byte-slice helpers (Zig's `std.mem` vocabulary) ─────────────────────────
+// ── byte-slice helpers ──────────────────────────────────────────────────────
 
 pub(crate) fn trim<'a>(s: &'a [u8], set: &[u8]) -> &'a [u8] {
     trim_start(trim_end(s, set), set)
@@ -95,7 +95,7 @@ pub(crate) fn index_of_none(s: &[u8], set: &[u8]) -> Option<usize> {
     s.iter().position(|x| !set.contains(x))
 }
 
-/// `std.mem.indexOf`: an empty needle matches at 0.
+/// The first `needle` in `hay`; an empty needle matches at 0.
 pub(crate) fn index_of(hay: &[u8], needle: &[u8]) -> Option<usize> {
     index_of_pos(hay, 0, needle)
 }
@@ -120,14 +120,13 @@ pub(crate) fn last_index_of(hay: &[u8], needle: &[u8]) -> Option<usize> {
     (0..=hay.len() - needle.len()).rev().find(|&i| &hay[i..i + needle.len()] == needle)
 }
 
-/// `std.mem.tokenizeAny`: the non-empty pieces between any of `delims`.
+/// The non-empty pieces between any of `delims`.
 pub(crate) fn tokenize<'a>(s: &'a [u8], delims: &'a [u8]) -> impl Iterator<Item = &'a [u8]> + 'a {
     s.split(move |c| delims.contains(c)).filter(|p| !p.is_empty())
 }
 
-/// Zig's `std.fmt.parseInt` for an unsigned type whose maximum is `max`:
-/// a leading `+`/`-`, `_` digit separators (not at either end), and a
-/// negative number only when it is zero.
+/// An unsigned integer in `base`, at most `max`: a leading `+`/`-`, `_` digit
+/// separators (not at either end), and a negative number only when it is zero.
 pub(crate) fn zig_parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
     if buf.is_empty() {
         return None;
@@ -4038,7 +4037,7 @@ pub fn decode_charref(r: &[u8]) -> Option<Vec<u8>> {
             zig_parse_uint(&body[1..], 10, max)?
         } as u32;
         let cp = if num == 0 { 0xfffd } else { num };
-        // `std.unicode.utf8Encode`: no surrogate halves, nothing past U+10FFFF.
+        // No surrogate halves, nothing past U+10FFFF.
         let ch = char::from_u32(cp)?;
         let mut buf = [0u8; 4];
         return Some(ch.encode_utf8(&mut buf).as_bytes().to_vec());

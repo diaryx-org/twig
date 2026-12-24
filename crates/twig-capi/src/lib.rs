@@ -1,8 +1,7 @@
 //! The C ABI of Twig — `bindings/c/include/twig.h` — implemented in Rust over
-//! the `twig-doc` engine. Port of `src/c_abi.zig`: the same handles, the same
-//! ownership rules (every buffer handed out is owned by its handle and stays
-//! valid until the next call to the same accessor or the handle's
-//! destruction), the same status codes.
+//! the `twig-doc` engine. Every buffer handed out is owned by its handle and
+//! stays valid until the next call to the same accessor or the handle's
+//! destruction.
 //!
 //! `unsafe` is confined to the boundary: turning caller pointers into slices
 //! and references, and handles into boxes. Everything past that is the engine.
@@ -265,7 +264,7 @@ pub(crate) fn register_bundle() {
     });
 }
 
-/// `sliceOf`: a caller's `(ptr, len)` as bytes. NULL with a zero length is
+/// A caller's `(ptr, len)` as bytes. NULL with a zero length is
 /// the empty slice; NULL with a length is no slice at all.
 pub(crate) unsafe fn slice_of<'a>(ptr: *const u8, len: usize) -> Option<&'a [u8]> {
     if !ptr.is_null() {
@@ -278,7 +277,7 @@ pub(crate) unsafe fn slice_of<'a>(ptr: *const u8, len: usize) -> Option<&'a [u8]
     }
 }
 
-/// A caller's `(ptr, len)` array of `T`, with `sliceOf`'s NULL rule.
+/// A caller's `(ptr, len)` array of `T`, with [`slice_of`]'s NULL rule.
 pub(crate) unsafe fn array_of<'a, T>(ptr: *const T, len: usize) -> Option<&'a [T]> {
     if len == 0 {
         Some(&[])
@@ -314,24 +313,24 @@ pub(crate) fn kind_cstr(name: &'static str) -> *const c_char {
         .as_ptr()
 }
 
-/// `intToFormat`: a wire code to the engine row, or `None` for a code this
+/// A wire code to the engine row, or `None` for a code this
 /// build does not know (and a runtime code no registration holds).
 pub(crate) fn int_to_format(format: c_int) -> Option<reg::Format> {
     register_bundle();
     reg::Format::from_code(format as i64)
 }
 
-/// `intToTarget`: a dialect code writes as its language's target.
+/// A dialect code writes as its language's target.
 pub(crate) fn int_to_target(format: c_int) -> Option<reg::Target> {
     int_to_format(format).map(reg::target_for)
 }
 
-/// `formatToInt`: `intToFormat` read backward.
+/// [`int_to_format`] read backward.
 pub(crate) fn format_to_int(fmt: reg::Format) -> c_int {
     fmt.code() as c_int
 }
 
-/// `configFromFlags`: the flags are the row's features in order.
+/// The flags are the row's features in order.
 pub(crate) fn config_from_flags(fmt: reg::Format, flags: u32) -> reg::ParseConfig {
     reg::ParseConfig::for_features(fmt, flags)
 }

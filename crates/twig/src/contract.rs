@@ -1,6 +1,5 @@
 //! The engine contract: what `Editor`, the serializers and the node table
-//! assume of a format, as checks that report rather than assert. Port of
-//! `src/contract.zig`.
+//! assume of a format, as checks that report rather than assert.
 //!
 //! ── Why a library ──────────────────────────────────────────────────────────
 //! A compiled format has its test suite, and the suite's registry-wide half is
@@ -37,9 +36,8 @@ type CanonicalArc = Arc<dyn Fn(&ParsedDoc) -> Result<Vec<u8>, String>>;
 type FromAstArc = Arc<dyn Fn(&Ast) -> Result<Vec<u8>, String>>;
 type SyntaxForArc = Arc<dyn Fn(&ParseConfig) -> &'static Syntax>;
 
-/// One row as the checks see it (Zig's `format.Entry`, with its target's
-/// `serializeFromAst` beside it). Every failing call answers with a reason:
-/// the error's name for a compiled row, the language's own for a runtime one.
+/// One row as the checks see it. Every failing call answers with a reason: the
+/// error's name for a compiled row, the language's own for a runtime one.
 #[derive(Clone)]
 pub struct Entry {
     pub id: Format,
@@ -94,7 +92,7 @@ impl Entry {
 const REPORT_CAP: usize = 4096;
 
 /// Why a check failed: one message, naming the promise, the format and the
-/// source it was broken over. Truncated at 4096 bytes, as Zig's buffer is.
+/// source it was broken over. Truncated at 4096 bytes.
 #[derive(Clone, Debug, Default)]
 pub struct Report {
     buf: Vec<u8>,
@@ -620,7 +618,7 @@ pub fn line_blocks(entry: &Entry, cfg: &ParseConfig, r: &mut Report) -> CheckRes
     Err(r.fail(with_printed(format!("{name}: line_blocks: a verse does not reparse as one:\n").into_bytes(), &printed)))
 }
 
-/// Zig's `std.mem.trim(u8, s, " ")`.
+/// `s` without the spaces either side.
 fn trim_spaces(s: &[u8]) -> &[u8] {
     let start = s.iter().position(|&c| c != b' ').unwrap_or(s.len());
     let end = s.iter().rposition(|&c| c != b' ').map_or(start, |e| e + 1);
@@ -1270,8 +1268,8 @@ fn is_heading(k: &Kind) -> bool {
     matches!(k, Kind::Heading { .. })
 }
 
-/// Whether `id` sits inside a node for which `pred` holds. Like Zig's, it
-/// sees the first 512 nodes.
+/// Whether `id` sits inside a node for which `pred` holds. Sees only the first
+/// 512 nodes.
 fn within(ast: &Ast, id: NodeId, pred: fn(&Kind) -> bool) -> bool {
     let n = ast.nodes.len().min(512);
     let mut parents: Vec<Option<NodeId>> = vec![None; n];
@@ -2266,9 +2264,9 @@ mod tests {
         }
     }
 
-    /// Broken promises the gesture check knows of (the Zig harness's
-    /// `known_findings`). A finding here is tolerated; one that stops being
-    /// found fails the test, so the list only shrinks.
+    /// Broken promises the gesture check knows of. A finding here is
+    /// tolerated; one that stops being found fails the test, so the list only
+    /// shrinks.
     const KNOWN_FINDINGS: [&str; 0] = [];
 
     #[test]

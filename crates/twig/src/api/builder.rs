@@ -1,5 +1,5 @@
-//! [`Builder`] — programmatic construction of a document. Port of the
-//! `twig_builder_*` half of `src/c_abi.zig` over `ast::Builder`.
+//! [`Builder`] — programmatic construction of a document, over
+//! `ast::Builder`.
 
 use crate::ast::{self as engine, Attrs, Builder as EngineBuilder, Cell, Container, KeyVal, Link, TextLeafKind};
 use crate::document::{self as edoc, Document as EngineDoc, Spelling};
@@ -45,7 +45,7 @@ pub enum VoidKind {
 }
 
 impl VoidKind {
-    /// `voidKind`: `div`/`span` build the containers they always did.
+    /// `div`/`span` build containers.
     fn to_engine(self) -> engine::Kind {
         use engine::{Form, InlineMark as M, Kind as K};
         match self {
@@ -388,7 +388,7 @@ impl Builder {
         Ok(())
     }
 
-    /// The subtree at `root` as a document over no source (`viewDocument`).
+    /// The subtree at `root` as a document over no source.
     fn view_document(&self, root: u32) -> EngineDoc {
         self.builder.clone().finish_document(b"", root)
     }
@@ -439,7 +439,7 @@ pub(crate) fn key_vals(attrs: &[(&str, Option<&str>)]) -> Vec<KeyVal> {
     attrs.iter().map(|(k, v)| KeyVal::new(k.as_bytes(), v.map(str::as_bytes))).collect()
 }
 
-/// `serializeBuiltAst`: always from the bare tree, carrying the builder's
+/// Always from the bare tree, carrying the builder's
 /// spelling table where the target reads one.
 fn serialize_built_ast(doc: &EngineDoc, target: reg::Target) -> Result<Vec<u8>, Error> {
     reg::serialize_built(target, doc).map_err(|e| match e {

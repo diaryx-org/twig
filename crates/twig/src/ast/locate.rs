@@ -1,5 +1,5 @@
 //! Hit-testing: byte offset -> node, plus the line scanning the block gestures
-//! are built on. Port of `src/ast/locate.zig`.
+//! are built on.
 //!
 //! A caret speaks a byte offset; this is the missing fourth way to address a
 //! node: `deepest_containing(doc, offset)` and the `ancestor_chain` down to it.
@@ -374,7 +374,6 @@ pub fn inline_host_pieces(doc: &Document, span: Span, out: &mut Vec<Span>) {
         }
         out.push(Span::new(start, end));
     }
-    // Zig's `std.mem.sort` is a stable block sort; `sort_by_key` is stable.
     out[base..].sort_by_key(|s| s.start);
     let mut kept = base;
     for i in base..out.len() {

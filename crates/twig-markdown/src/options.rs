@@ -1,7 +1,6 @@
 //! `ParseOptions` — the feature flags threaded through the block parser and
 //! consulted at each extension's own dispatch point, so that
 //! `options == ParseOptions::COMMONMARK` reproduces strict CommonMark exactly.
-//! Port of `src/languages/markdown/options.zig`.
 //!
 //! Defaults follow GFM-ish expectations (most extensions on) except `math`,
 //! `directives`, `html_elements`, and `highlight`, which aren't part of GFM
@@ -146,8 +145,7 @@ impl ParseOptions {
     }
 }
 
-/// Free-function form of [`ParseOptions::with_extensions`] (Zig's
-/// `Options.withExtensions`).
+/// Free-function form of [`ParseOptions::with_extensions`].
 pub fn with_extensions(base: ParseOptions, ext: Extensions) -> ParseOptions {
     base.with_extensions(ext)
 }

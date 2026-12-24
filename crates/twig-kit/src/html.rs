@@ -1,4 +1,4 @@
-//! `Ast` -> HTML text. Port of `src/languages/html/serializer.zig`.
+//! `Ast` -> HTML text.
 //!
 //! A GENERIC printer: it renders the shared `Ast` alone and covers the ENTIRE
 //! shared kind vocabulary — both the semantic core (`para`, `heading`,
@@ -7,7 +7,7 @@
 //!
 //! ── Reference/footnote resolution without importing djot ──────────────────
 //! Djot defers `link`/`image`/`footnote_reference` resolution to render time
-//! against the label tables in `Document.labels`. This printer takes an
+//! against the label tables in `Document::labels`. This printer takes an
 //! `&Ast` (so it cannot reach a byte offset) plus those tables on their own
 //! as an optional [`Context`] (which IS [`Labels`]). `None` means "no tables":
 //! unresolved references warn and fall back to no `href`/`src`; an empty
@@ -83,7 +83,7 @@ impl Default for RenderOptions {
     }
 }
 
-/// The render-time label tables — `Document.labels`.
+/// The render-time label tables — `Document::labels`.
 pub type Context = Labels;
 
 /// One `key="value"` pair to render ahead of a node's own attributes.
@@ -189,7 +189,7 @@ pub fn write_element_text(w: &mut Vec<u8>, name: &[u8], text: &[u8]) {
 const TAGFILTER_BLACKLIST: [&[u8]; 9] =
     [b"title", b"textarea", b"style", b"xmp", b"iframe", b"noembed", b"noframes", b"script", b"plaintext"];
 
-/// Zig's `std.ascii.isWhitespace`: space, \t, \n, \r, VT, FF.
+/// Space, \t, \n, \r, VT, FF.
 fn is_ascii_ws(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C)
 }
@@ -737,7 +737,7 @@ impl<'a> Renderer<'a> {
                 self.in_tags(b"ol", id, 2, &extra)?;
             }
             Kind::Heading { level } => {
-                // Zig formats into a 4-byte buffer and falls back to `h1`.
+                // A level of more than three digits falls back to `h1`.
                 let mut tag = format!("h{level}").into_bytes();
                 if tag.len() > 4 {
                     tag = b"h1".to_vec();
@@ -1108,8 +1108,8 @@ impl<'a> Renderer<'a> {
     }
 
     fn render_url_or_email(&mut self, id: NodeId, text: &[u8], is_email: bool) {
-        // Zig formats `mailto:` into a 512-byte buffer and falls back to the
-        // bare text when it doesn't fit.
+        // An address too long for a 512-byte href is written bare, without
+        // `mailto:`.
         let raw_href: Vec<u8> = if is_email && 7 + text.len() <= 512 {
             let mut v = b"mailto:".to_vec();
             v.extend_from_slice(text);

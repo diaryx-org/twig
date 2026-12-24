@@ -1,6 +1,5 @@
 //! The docutils `<system_message>` projection — everything about matching
 //! docutils' ERROR OUTPUT FORMAT, kept apart from twig's own diagnostics.
-//! Port of `src/languages/rst/system_message.zig`.
 //!
 //! `diagnostic` holds twig's record of a parse problem. This file holds the
 //! facts about docutils rather than about the error: its exact message

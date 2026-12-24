@@ -1,7 +1,7 @@
 //! Source -> `Ast`, recursive-descent over well-formed XML 1.0 (no external
 //! DTD processing — internal subsets are skipped over as opaque bytes, never
 //! interpreted, so no custom entities beyond the five predefined ones plus
-//! numeric character references). Port of `src/languages/xml/parser.zig`.
+//! numeric character references).
 //!
 //! XML's nesting is fully explicit in the source, so a plain recursive
 //! descent whose call stack mirrors the element nesting can hand children to
@@ -45,7 +45,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// The Zig error name (`@errorName`).
+    /// The variant's name, which `Display` prints.
     pub fn name(self) -> &'static str {
         match self {
             Error::MalformedXml => "MalformedXml",
@@ -74,8 +74,7 @@ impl From<Error> for twig_kit::Error {
     }
 }
 
-/// Zig's `ParseError = Error || Allocator.Error`; allocation is infallible
-/// here, so it is the same set.
+/// What a parse fails with: [`Error`].
 pub type ParseError = Error;
 
 type R<T> = Result<T, Error>;
@@ -574,7 +573,7 @@ impl<'s> Parser<'s> {
 }
 
 // Name production, simplified to ASCII letters/digits/`_`/`-`/`.`/`:` plus
-// "anything non-ASCII" (a deliberate simplification; see `xml::mod`).
+// "anything non-ASCII" (a deliberate simplification; see `lib.rs`).
 fn is_name_start_byte(c: u8) -> bool {
     c.is_ascii_lowercase() || c.is_ascii_uppercase() || c == b'_' || c == b':' || c >= 0x80
 }
@@ -602,9 +601,9 @@ fn trim_ws(s: &[u8]) -> &[u8] {
     &s[start..end]
 }
 
-/// Zig's `std.fmt.parseInt(u21, buf, base)`: an optional `+`/`-` sign, `_`
-/// digit separators (not leading or trailing), overflow past 21 bits fails;
-/// a negative value is accepted only when it is zero.
+/// An integer in `base`: an optional `+`/`-` sign, `_` digit separators (not
+/// leading or trailing), overflow past 21 bits fails; a negative value is
+/// accepted only when it is zero.
 fn parse_int_u21(buf: &[u8], base: u32) -> Option<u32> {
     if buf.is_empty() {
         return None;

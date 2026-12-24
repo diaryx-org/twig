@@ -1,15 +1,14 @@
 //! The ONE algorithm that spells a node's attributes back into source — the
-//! serializer-side counterpart to `ast/editor`. Port of `src/attrs_writer.zig`.
+//! serializer-side counterpart to `ast/editor`.
 //!
 //! `syntax::AttrSpelling` is the alphabet; this is the algorithm that reads
-//! it, and neither knows which format it is serving. It replaced djot's
-//! `writeDjotAttrs` and Markdown's `writeDirectiveAttrs`: two walks over the
-//! same side table differing only in a quoting policy. rST's option block is
-//! the same walk again with no braces and a newline between entries.
+//! it, and neither knows which format it is serving. Djot's and Markdown's
+//! differ only in a quoting policy; rST's option block is the same walk again
+//! with no braces and a newline between entries.
 //!
-//! HTML is deliberately NOT a client: `html::serializer`'s
-//! `render_attributes` merges a synthesized `extra` list and dedups keys,
-//! which is HTML-output machinery rather than surface spelling.
+//! HTML is deliberately NOT a client: `crate::html`'s `render_attributes`
+//! merges a synthesized `extra` list and dedups keys, which is HTML-output
+//! machinery rather than surface spelling.
 
 use crate::ast::{Attrs, KeyVal};
 
@@ -17,7 +16,7 @@ pub use crate::syntax::Quoting;
 
 /// The spelling table this algorithm reads: implemented by
 /// `crate::syntax::AttrSpelling` (the real one, a format's
-/// `Syntax.attr_spelling`) and by this module's transitional
+/// `Syntax::attr_spelling`) and by this module's transitional
 /// [`AttrSpelling`].
 pub trait Spelling {
     fn view(&self) -> View<'_>;
@@ -69,9 +68,9 @@ impl Spelling for AttrSpelling {
     }
 }
 
-/// TRANSITIONAL: a `&str`-field copy of `crate::syntax::AttrSpelling`, kept
-/// so callers written before the syntax tables landed still compile. New code
-/// passes `&syntax_table.attr_spelling` to [`write`] directly.
+/// TRANSITIONAL: a `&str`-field copy of `crate::syntax::AttrSpelling`, public
+/// only so that callers of it still compile. New code passes
+/// `&syntax_table.attr_spelling` to [`write`] directly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct AttrSpelling {
     /// Opens and closes the whole block (`{`/`}`), both empty for field lines.

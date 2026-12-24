@@ -26,33 +26,31 @@ extern "C" {
 //
 // A consumer records TWIG_ABI_VERSION at compile time and may call
 // twig_abi_version() at load time to confirm the linked library agrees.
-// 2: TwigFlatNode grew head/alignment (96 -> 104 bytes). The new fields are
-//    appended, so every prior field kept its offset, but sizeof is part of the
-//    layout a consumer strides an array with — hence the bump.
-// 3: TwigFlatNode grew name/attrs (104 -> 136 bytes) — an element's tag name
-//    and a node's (key, value) attributes on the read path. Appended, same as 2.
-// 4: TwigFlatNode grew directive_form (136 -> 144 bytes), and name_ptr now also
-//    reports a directive's type — the two halves of a directive's identity,
-//    neither of which `kind` ("directive") carries. Appended, same as 2.
-// 5: TwigFlatNode grew container_origin — whether a container was written as a
-//    tag or as a directive. An HTML <div> and a Markdown :::div agree on kind,
-//    on name_ptr and on directive_form, field for field, so none of those three
-//    could answer it. Unlike 2-4 this one lands in directive_form's tail
-//    padding: sizeof is still 144 and every prior offset is unchanged, so a
-//    version-4 consumer linked against this library is bit-for-bit correct and
-//    needs no rebuild. The bump is for the other direction — a version-5
-//    consumer against an older library reads uninitialized padding, and
-//    twig_abi_version() is the only way to catch that.
-// 6: TwigFlatNode grew marker_span/has_marker_span (144 -> 168 bytes) — the
-//    leading bytes a rich view HIDES for this node (a heading's #s, an item's
-//    "- ", a quote's "> "). span and content_span together cannot express it
-//    for a marker-prefixed container, which reports content_span == span
-//    because no contiguous range is such a container's interior. Appended, so
-//    every prior offset is unchanged and only sizeof moves — same as 2 and 3.
-//    `checked` landed in this same version rather than a seventh: it fits in
-//    has_marker_span's tail padding, and no release ever carried a version 6
-//    without it, so numbering it separately would name a contract that never
-//    existed. Once 6 ships, this note freezes.
+//
+// What each version adds to TwigFlatNode. Every field is appended, so prior
+// offsets never move; sizeof is part of the layout a consumer strides an array
+// with, which is why growing it bumps the version.
+//
+// 2: head/alignment (96 -> 104 bytes).
+// 3: name/attrs (104 -> 136 bytes) — an element's tag name and a node's
+//    (key, value) attributes on the read path.
+// 4: directive_form (136 -> 144 bytes), and name_ptr also reports a
+//    directive's type — the two halves of a directive's identity, neither of
+//    which `kind` carries.
+// 5: container_origin — whether a container was written as a tag or as a
+//    directive. An HTML <div> and a Markdown :::div agree on kind, on name_ptr
+//    and on directive_form, field for field, so none of those three can answer
+//    it. It sits in directive_form's tail padding: sizeof is still 144, so a
+//    version-4 consumer linked against a version-5 library is bit-for-bit
+//    correct and needs no rebuild. The bump is for the other direction — a
+//    version-5 consumer against an older library reads uninitialized padding,
+//    and twig_abi_version() is the only way to catch that.
+// 6: marker_span/has_marker_span (144 -> 168 bytes) — the leading bytes a rich
+//    view HIDES for this node (a heading's #s, an item's "- ", a quote's
+//    "> "). span and content_span together cannot express it for a
+//    marker-prefixed container, which reports content_span == span because no
+//    contiguous range is such a container's interior. Also `checked`, in
+//    has_marker_span's tail padding.
 #define TWIG_ABI_VERSION 6
 
 // The TWIG_FORMAT_* codes span BOTH format axes, in one integer space:
@@ -698,10 +696,9 @@ TwigStatus twig_document_cell_rowspan(
 
 // ── Document tree read-back ─────────────────────────────────────────────────
 // The JSON-free tree walk, for any document: a parse (twig_parse) or an
-// editor's live tree (twig_editor_document). These five predate this section as
-// twig_editor_nodes / _child_spans / _subtree / _node_at / _nodes_at, which
-// remain as aliases onto the same code and the same buffers. Purely additive —
-// no struct changed, so TWIG_ABI_VERSION stays 4.
+// editor's live tree (twig_editor_document). Five of them have aliases
+// onto the same code and the same buffers: twig_editor_nodes / _child_spans /
+// _subtree / _node_at / _nodes_at.
 
 // Snapshot the whole tree as a flat array of TwigFlatNode, one per arena node,
 // indexed so array[i].id == i. Walk it via the parent / first_child /
@@ -713,8 +710,7 @@ TwigStatus twig_document_cell_rowspan(
 // link-reference definitions are resolved by label rather than by position, so
 // the parsers attach them to nothing. A walk from the document root will not
 // reach them. Use twig_document_definitions to enumerate them rather than
-// re-deriving them by scanning this array (this text used to say "the root is
-// the node whose parent == TWIG_NO_NODE", which is where that scan came from).
+// re-deriving them by scanning this array.
 //
 // Borrowed from `doc`, valid until the next twig_document_nodes call on that
 // handle or until it is destroyed. For an editor view, the text/destination
@@ -1059,26 +1055,22 @@ typedef enum TwigBlockContainerKind {
 // would refuse.
 
 // The gestures twig_format_supports answers for. One entry per gesture with a
-// FORMAT-level gate — which, since 15-23 were added, is every gesture the editor
-// has. The names match the twig_editor_* function they ask about. (The integer
-// values are the wire contract — do not renumber, and append only.)
+// FORMAT-level gate, which is every gesture the editor has. The names match the
+// twig_editor_* function they ask about. (The integer values are the wire
+// contract — do not renumber, and append only.)
 //
-// 15-23 were absent until the formats they lied to were noticed. All nine used
-// to read no format spelling at all, so they refused on position and never on
-// format — and an HTML document is where that stopped being harmless:
+// 15-23 are the ones to ask about before aiming at an HTML document, whose tree
+// looks editable by them and whose text is not:
 //
 //   - TWIG_GESTURE_TABLE_* — HTML's parser lowers <table>/<tr>/<td> to the same
-//     nodes a pipe table produces, so twig_editor_table_edit extracted the grid
-//     and wrote GFM pipe text over the <table>…</table> region. HTML reparses
-//     that as a paragraph — a document that still parses, so no rollback, no
-//     error, and the table destroyed. These nine codes are how a caller asks
-//     first.
+//     nodes a pipe table produces, but pipe text written over the
+//     <table>…</table> region would reparse as a paragraph — a document that
+//     still parses, so the table would be gone with no rollback and no error.
 //   - TWIG_GESTURE_SPLIT_BLOCK — the blank line it writes means "two blocks"
 //     only where blank lines separate blocks. In HTML it is whitespace inside
-//     the <p>: one paragraph in, one paragraph out, TWIG_STATUS_OK returned.
+//     the <p>: one paragraph in, one paragraph out.
 //   - TWIG_GESTURE_RENUMBER_ORDERED_LISTS — a textual N. / N) rewrite finds
-//     nothing in an <ol>, whose numbering lives in the tag, and reported the
-//     no-op as success.
+//     nothing in an <ol>, whose numbering lives in the tag.
 typedef enum TwigGesture {
     TWIG_GESTURE_WRAP_RANGE = 0,
     TWIG_GESTURE_TOGGLE_INLINE = 1,
@@ -1580,8 +1572,8 @@ TwigStatus twig_editor_toggle_block_container(
 //
 // TWIG_STATUS_UNSUPPORTED_FORMAT where the format doesn't spell an ordered item
 // as a numbered line marker: an <ol> keeps its numbering in the tag, so there is
-// no digit to rewrite and this used to return OK having done nothing at all. Ask
-// twig_format_supports with TWIG_GESTURE_RENUMBER_ORDERED_LISTS.
+// no digit to rewrite. Ask twig_format_supports with
+// TWIG_GESTURE_RENUMBER_ORDERED_LISTS.
 TwigStatus twig_editor_renumber_ordered_lists(
     TwigEditor *editor,
     size_t offset,
@@ -1612,9 +1604,8 @@ typedef enum {
 // the rebuilt table back with — checked before the grid is read, so the source
 // is untouched rather than restored. A format can have a table twig can READ and
 // none it can WRITE: HTML's <table> parses into the same nodes a pipe table
-// does, so this used to return OK having replaced the table with pipe text that
-// reparsed as a paragraph. Ask twig_format_supports with the matching
-// TWIG_GESTURE_TABLE_* code.
+// does, and pipe text written in its place would reparse as a paragraph. Ask
+// twig_format_supports with the matching TWIG_GESTURE_TABLE_* code.
 TwigStatus twig_editor_table_edit(
     TwigEditor *editor,
     size_t offset,
@@ -2037,8 +2028,8 @@ TwigStatus twig_editor_insert_thematic_break(
 //
 // TWIG_STATUS_UNSUPPORTED_FORMAT where a blank line does not separate blocks,
 // checked before the source is read. In HTML a blank line is whitespace inside
-// the <p>, so this used to return OK for an edit that left one paragraph as one
-// paragraph. Ask twig_format_supports with TWIG_GESTURE_SPLIT_BLOCK.
+// the <p>, so the edit would leave one paragraph as one paragraph. Ask
+// twig_format_supports with TWIG_GESTURE_SPLIT_BLOCK.
 TwigStatus twig_editor_split_block(
     TwigEditor *editor,
     size_t offset,

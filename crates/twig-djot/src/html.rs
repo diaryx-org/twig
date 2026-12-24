@@ -1,9 +1,9 @@
-//! Document -> HTML renderer. Port of `djot/html.zig`: a THIN ADAPTER over
-//! the shared, language-neutral printer at `languages::html::serializer`.
+//! Document -> HTML renderer. A THIN ADAPTER over the shared, language-neutral
+//! printer in `twig_kit::html`.
 //!
 //! Reference/footnote resolution is deferred entirely to render time: a
 //! `link`/`image`'s `reference` label and a `footnote_reference`'s label are
-//! resolved against `Document.labels`. The printer stays djot-agnostic by
+//! resolved against `Document::labels`. The printer stays djot-agnostic by
 //! taking those tables as an optional `Context`; this module's whole job is
 //! handing it `&doc.labels`, plus the render-time `warn` hook.
 
@@ -26,7 +26,7 @@ pub fn render_into(doc: &Document, out: &mut Vec<u8>, options: &RenderOptions) -
     r.render_node(doc.ast.root)
 }
 
-/// Render `doc` to an owned buffer (`renderAlloc` in Zig).
+/// Render `doc` to an owned buffer.
 pub fn render(doc: &Document, options: &RenderOptions) -> Result<Vec<u8>, RenderError> {
     let mut out = Vec::new();
     render_into(doc, &mut out, options)?;

@@ -1,4 +1,4 @@
-//! XML's surface spelling. Port of `src/languages/xml/syntax.zig`.
+//! XML's surface spelling.
 //!
 //! XML authors nothing a caret editor makes — `authorable()` is false — but a
 //! tree-shaped editor (a canvas over an SVG) needs exactly one thing: the

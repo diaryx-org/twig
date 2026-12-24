@@ -1,5 +1,5 @@
-//! The node table: a `Document` written down as flat pre-order rows (`twig
-//! convert -o table`), and read back. See `ast/table.zig`.
+//! The node table: a `Document` written down as flat pre-order rows
+//! (`twig convert -o table`), and read back.
 
 use crate::ast::json::write_kind_payload;
 use crate::ast::{Ast, Builder, Kind, NodeId};

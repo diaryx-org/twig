@@ -1,5 +1,4 @@
-//! A deliberately small, forgiving HTML tokenizer and tree builder. Port of
-//! `src/languages/html/parser.zig`.
+//! A deliberately small, forgiving HTML tokenizer and tree builder.
 //!
 //! Not a browser-grade implementation of the HTML parsing algorithm, but it
 //! does the useful, unsurprising parts for document conversion: HTML syntax,
@@ -77,9 +76,9 @@ fn trim<'t>(s: &'t [u8], set: &[u8]) -> &'t [u8] {
     trim_end(trim_start(s, set), set)
 }
 
-/// Zig's `std.fmt.parseInt` for an unsigned type whose maximum is `max`: an
-/// optional `+`/`-` sign, `_` digit separators (not first or last), and a
-/// negative value only when it is zero.
+/// An unsigned integer in `base`, at most `max`: an optional `+`/`-` sign, `_`
+/// digit separators (not first or last), and a negative value only when it is
+/// zero.
 pub(crate) fn zig_parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
     let (neg, digits) = match buf.first()? {
         b'+' => (false, &buf[1..]),
@@ -408,7 +407,7 @@ impl<'s> Parser<'s> {
         }
 
         // A raw-text or rcdata element's body is one run of TEXT, carried as
-        // the node's payload (`Container.text`). The rcdata run is
+        // the node's payload (`Container::text`). The rcdata run is
         // entity-decoded; a raw one is the bytes.
         if is_raw_text(&name) || is_rcdata(&name) {
             let raw_start = self.pos;
@@ -1184,8 +1183,6 @@ mod tests {
         assert_eq!(doc.ast.kind(next(&doc, para)), &Kind::BlockQuote);
     }
 
-    // TODO(port): the djot halves of the next two need the djot serializer's
-    // `serialize_ast` (not yet ported).
     #[test]
     fn tight_list_item_text_stays_on_the_markers_line_through_markdown() {
         let doc = parse("<ul>\n<li>\none\n</li>\n<li>\ntwo\n</li>\n</ul>\n");

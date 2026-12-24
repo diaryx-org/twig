@@ -1,5 +1,5 @@
 //! Locators: naming ONE node with a string, either way the CLI and the C ABI
-//! both accept. Port of `src/ast/locator.zig`.
+//! both accept.
 //!
 //! A locator is an index path (`0.2.1`, or `""` for the root) or a selector
 //! (`heading[level=2]`). The disambiguation is syntactic and total: a string
@@ -20,7 +20,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// The Zig error name (`@errorName`).
+    /// The variant's name, which `Display` prints.
     pub fn name(self) -> &'static str {
         match self {
             Error::InvalidLocator => "InvalidLocator",
@@ -44,8 +44,8 @@ pub fn parse_path(path_str: &[u8]) -> Result<Vec<usize>, Error> {
     path_str.split(|&c| c == b'.').map(|seg| parse_segment(seg).ok_or(Error::InvalidLocator)).collect()
 }
 
-/// Zig's `parseInt(usize, seg, 10)` over a segment that holds only digits
-/// (the caller split on `.`; `is_index_path` admits nothing else).
+/// The index a segment spells. The segment holds only digits (the caller split
+/// on `.`; `is_index_path` admits nothing else).
 fn parse_segment(seg: &[u8]) -> Option<usize> {
     if seg.is_empty() {
         return None;

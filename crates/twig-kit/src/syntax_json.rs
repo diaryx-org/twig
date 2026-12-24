@@ -1,5 +1,4 @@
-//! A `Syntax` written down as JSON, and read back. Port of
-//! `src/syntax_json.zig`.
+//! A `Syntax` written down as JSON, and read back.
 //!
 //! A runtime language that authors has to hand core the table its gestures
 //! read, so `Syntax` crosses the boundary as data, and the compiled formats
@@ -28,8 +27,7 @@
 //! are bound. Decoding refuses what is not a `Syntax` at all, filling a
 //! `Problem` with the key path at fault.
 //!
-//! Zig derives the encoding from the struct by reflection; Rust has none, so
-//! each struct's members are written out here in declaration order. The
+//! Each struct's members are written out here in declaration order. The
 //! identity test (every compiled table round-trips) is what keeps the two in
 //! step.
 
@@ -359,8 +357,7 @@ pub fn eql(a: &Syntax, b: &Syntax) -> bool {
 // ── Decoding ────────────────────────────────────────────────────────────────
 
 /// Read a `Syntax` from its JSON value. Strings are leaked into `'static`
-/// storage (a decoded table lives as long as the language it describes — the
-/// Zig decoder copies into an arena the registry keeps for the process). The
+/// storage (a decoded table lives as long as the language it describes). The
 /// alphabet renderer is bound where `text_escapes` is stated; the renderers
 /// `renderers` names are left `None` for the caller.
 pub fn from_value(value: &Value) -> Result<Decoded, Problem> {

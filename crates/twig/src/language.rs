@@ -1,8 +1,6 @@
 //! Languages registered at runtime: a format this library did not compile in,
-//! supplied as a Rust [`TableLanguage`] and registered with [`register_table`]. The
-//! pure-Rust counterpart of the FFI binding's `twig::language` module
-//! (`bindings/rust/twig/src/language.rs`), with the same names and
-//! semantics, implemented over `crate::runtime` instead of the C ABI.
+//! supplied as a Rust [`TableLanguage`] and registered with
+//! [`register_table`]. Implemented over `crate::runtime`.
 //!
 //! A language **reads**: its [`TableLanguage::parse`] turns source into the node
 //! table — the JSON `twig convert -o table` prints for a compiled format. It
@@ -286,9 +284,8 @@ fn refused(message: String) -> RegisterError {
     RegisterError { error: Error::InvalidLanguage, message }
 }
 
-/// One of the language's functions, its answer or its message, a panic
-/// turned into a failure — as the binding's trampolines do — and an empty
-/// message read as the C ABI reads one.
+/// One of the language's functions, its answer or its message, a panic turned
+/// into a failure and an empty message read as the C ABI reads one.
 fn guarded(f: impl FnOnce() -> Result<Vec<u8>, String>) -> Result<Vec<u8>, String> {
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(Ok(answer)) => Ok(answer),

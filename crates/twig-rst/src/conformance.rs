@@ -1,7 +1,6 @@
 //! The reStructuredText conformance harness: runs the vendored docutils corpus
-//! (`src/languages/rst/testdata/docutils-rst-corpus.json`, 713 cases from
-//! docutils 0.21.2's own `test/test_parsers/test_rst`) against `doctree`'s
-//! codec and `parser`. Port of `src/languages/rst/conformance.zig`.
+//! (`testdata/docutils-rst-corpus.json`, 713 cases from docutils 0.21.2's own
+//! `test/test_parsers/test_rst`) against `doctree`'s codec and `parser`.
 //!
 //! ── The codec round-trip (`run`/`SEMANTIC_BASELINE`) ────────────────────────
 //! `encode(decode(expected)) == expected` over all 713 pins the pformat
@@ -14,7 +13,7 @@
 //! need the diagnostics-to-tree projection, so they are skipped outright
 //! rather than counted as failures.
 //!
-//! The corpus is READ at run time from the shared test data (Zig embeds it).
+//! The corpus is READ at run time.
 
 use super::doctree::{self, Coverage, Tag};
 use super::parser;

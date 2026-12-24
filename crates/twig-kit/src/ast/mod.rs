@@ -168,7 +168,9 @@ impl MarkupLeafKind {
     }
 }
 
-/// How a `container` was spelled — see `ast.zig`'s `Form`.
+/// How a `container` was spelled. It varies per NODE rather than per format —
+/// one Markdown document may hold both a `::name` leaf and a `:::name` fence —
+/// so a `Syntax` table cannot hold it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Form {
     /// inline — djot `[label]{attrs}`, Markdown `:name[label]`.
@@ -341,7 +343,7 @@ impl Container {
     }
 }
 
-/// The shared kind vocabulary. See `ast.zig`'s `Kind`.
+/// The shared kind vocabulary.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     Doc,
@@ -396,7 +398,7 @@ pub enum Kind {
     ProcessingInstruction { target: Bytes, data: Bytes },
 }
 
-/// The bare tag of a [`Kind`], payload dropped — Zig's `std.meta.Tag(Kind)`.
+/// The bare tag of a [`Kind`], payload dropped.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Tag {
     Doc,

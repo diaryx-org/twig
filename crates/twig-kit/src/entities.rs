@@ -1,8 +1,6 @@
-//! Generated from `src/languages/markdown/entities.zig` (the WHATWG HTML5
-//! named character reference table, filtered to the semicolon-terminated
-//! names -- CommonMark only recognizes those). Keys omit the leading `&` and
-//! trailing `;`. Regenerate with the script described in the port notes
-//! (a mechanical transcription of the Zig table, sorted by name bytes).
+//! The WHATWG HTML5 named character reference table, filtered to the
+//! semicolon-terminated names (CommonMark only recognizes those). Keys omit
+//! the leading `&` and trailing `;`.
 
 /// Every `(name, expansion)` pair, sorted by name bytes (binary-searchable).
 pub static TABLE: &[(&str, &str)] = &[
@@ -2133,8 +2131,8 @@ pub static TABLE: &[(&str, &str)] = &[
     ("zwnj", "\u{200c}"),
 ];
 
-/// The UTF-8 expansion of the named entity `name` (no `&`, no `;`), or
-/// `None` when `name` is not a known entity. Zig's `table.get`.
+/// The UTF-8 expansion of the named entity `name` (no `&`, no `;`), or `None`
+/// when `name` is not a known entity.
 pub fn lookup(name: &[u8]) -> Option<&'static [u8]> {
     TABLE
         .binary_search_by(|(k, _)| k.as_bytes().cmp(name))

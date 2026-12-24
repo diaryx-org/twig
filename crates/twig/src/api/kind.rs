@@ -1,13 +1,11 @@
-//! The flat, published node-kind vocabulary (`Kind`), as the binding exposed it.
+//! The flat, published node-kind vocabulary (`Kind`).
 
 /// A node's kind, as the shared vocabulary publishes it.
 ///
-/// A typed enum rather than the `String` this used to be, because the string
-/// made a whole class of upstream change invisible here. When twig collapsed
-/// its four generic container kinds (`div`, `span`, `directive`, `element`)
-/// into one `container`, every site in this crate that compared a kind name
-/// kept compiling and started being wrong at runtime. With this, each of those
-/// sites is a compile error pointing at the exact line.
+/// A typed enum rather than a `String`, because a string would make a change to
+/// the vocabulary invisible to its callers: a site comparing a kind name that
+/// has gone would keep compiling and be wrong at runtime. With this, each of
+/// those sites is a compile error pointing at the exact line.
 ///
 /// `#[non_exhaustive]`, and with an [`Other`](Kind::Other) arm, for the two
 /// different ways the vocabulary can outrun a given build of this crate:
@@ -26,10 +24,8 @@
 ///
 /// ## No `PartialEq<&str>`
 ///
-/// Deliberately absent, though it would be one impl and would keep every
-/// `node.kind == Kind::Image` in existing code compiling. That is precisely the
-/// property this type exists to remove: a comparison against a string literal
-/// is exactly what survived the container rename and went silently wrong.
+/// Deliberately absent, though it would be one impl: a comparison against a
+/// string literal is exactly what survives a rename and goes silently wrong.
 /// Compare against a variant; reach for [`as_str`](Kind::as_str) only when you
 /// genuinely want the name (logging it, or forwarding it to something that
 /// speaks the wire vocabulary).
@@ -104,7 +100,7 @@ pub enum Kind {
     Doctype,
     Cdata,
     /// A kind name the linked library published that this crate has no variant
-    /// for — a newer twig against an older binding.
+    /// for — a library newer than its caller.
     ///
     /// Deliberately not an error: a node whose kind this crate cannot name is
     /// still a node with a span, children and attributes, and a renderer that

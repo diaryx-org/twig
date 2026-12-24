@@ -1,5 +1,4 @@
 //! The authoring editor: a `Splicer` that knows how its format is SPELLED.
-//! Port of `src/ast/editor.zig`.
 //!
 //! ── The two layers ─────────────────────────────────────────────────────────
 //! `Splicer` (`ast/splicer.rs`) is the engine: byte spans in, reparse,
@@ -73,7 +72,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// The Zig error name (`@errorName`).
+    /// The variant's name, which `Display` prints.
     pub fn name(self) -> &'static str {
         match self {
             Error::InvalidRange => "InvalidRange",
@@ -241,7 +240,6 @@ fn repeat(out: &mut Vec<u8>, c: u8, n: usize) {
 }
 
 fn is_whitespace(c: u8) -> bool {
-    // Zig's `std.ascii.isWhitespace`: space, \t, \n, \r, \x0B, \x0C.
     matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C)
 }
 
@@ -1761,10 +1759,21 @@ impl Editor {
     /// Move the block at `from` to the boundary `to` names, spelling the line
     /// prefixes of the container it lands in — a drag-and-drop. The block is
     /// the deepest block owning `from`'s line, widened to its list item when
-    /// it is the item's first block. `to` is a position BETWEEN blocks (see the
-    /// Zig doc comment of `moveBlock` for the boundary rules). One splice.
-    /// `NoBlock` on a blank line; `NotEditable` for a `to` interior to a block;
-    /// `InvalidArgument` for a `to` inside the block or on its own boundary.
+    /// it is the item's first block. One splice.
+    ///
+    /// `to` is a position BETWEEN blocks: at or before a block's first content
+    /// byte (before it), at or after its last (after it), on a blank line, or
+    /// the source's length. The block lands in the innermost container that
+    /// boundary is inside. A boundary at a container's edge can be told apart
+    /// from the one inside it: at or before the container's opening marker is
+    /// before the CONTAINER, and a boundary the block already sits on, as the
+    /// container's first or last, is read as outside it. A boundary before an
+    /// item's first block is before the ITEM, and a moved item is always a
+    /// sibling, never nested.
+    ///
+    /// `NoBlock` on a blank line; `NotEditable` for a `to` interior to a
+    /// block; `InvalidArgument` for a `to` inside the block or on its own
+    /// boundary.
     pub fn move_block(&mut self, from: usize, to: usize) -> R {
         if !supports(self.syntax, Gesture::MoveBlock) {
             return Err(Error::UnsupportedFormat);

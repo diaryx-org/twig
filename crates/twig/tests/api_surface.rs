@@ -1,9 +1,9 @@
-//! Compile-only proof that every public item of the crate's surface exists
-//! at its root with the SAME signature: each method is coerced to the exact
-//! function-pointer type the binding declared, so a changed parameter or
-//! return type is a compile error here. The runtime-language items
-//! (`Language`, `register`, `serve`, `helper`, …) belong to the runtime layer
-//! and are pinned there.
+//! Compile-only proof that every public item of the crate's surface exists at
+//! its root with the SAME signature: each method is coerced to the exact
+//! function-pointer type written here, so a changed parameter or return type
+//! is a compile error here. The runtime-language items (`Language`,
+//! `register`, `serve`, `helper`, …) belong to the runtime layer and are
+//! pinned there.
 
 #![allow(clippy::type_complexity)]
 
@@ -456,7 +456,7 @@ fn every_binding_item_exists_with_its_signature() {
         SmartPunctuation::EnDash,
     ];
 
-    // ── Error: the binding's variants, all of them ───────────────────────
+    // ── Error: every variant ─────────────────────────────────────────────
     let _ = |e: Error| match e {
         Error::InvalidArgument
         | Error::ParseError

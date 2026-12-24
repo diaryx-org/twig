@@ -1,11 +1,9 @@
-//! A small JSON reader and a writer that reproduces Zig's `std.json.Stringify`
-//! byte for byte (compact and 2-space-indented), so every JSON surface Twig
-//! publishes — `-o ast`, `-o table`, the syntax tables, the wire protocol —
-//! prints exactly what the Zig implementation printed.
+//! A small JSON reader, and the writer (compact or 2-space-indented) behind
+//! every JSON surface Twig publishes: `-o ast`, `-o table`, the syntax tables,
+//! the wire protocol.
 //!
 //! Strings are bytes: a document need not be valid UTF-8, and neither need the
 //! text a node carries. The writer passes bytes `>= 0x20` through unescaped
-//! (as Zig's does with `escape_unicode` off).
 
 use std::borrow::Cow;
 use std::fmt::Write as _;
@@ -18,7 +16,7 @@ enum Frame {
     Array { any: bool },
 }
 
-/// A streaming JSON writer with Zig's whitespace rules.
+/// A streaming JSON writer.
 pub struct Stringify<'a> {
     pub out: &'a mut Vec<u8>,
     pretty: bool,
@@ -105,8 +103,7 @@ impl<'a> Stringify<'a> {
     }
 
     /// A byte string. Valid UTF-8 is written as a JSON string; anything else
-    /// as an array of byte values, which is what Zig's `Stringify.write` does
-    /// with a `[]const u8` that does not validate.
+    /// as an array of byte values.
     pub fn str(&mut self, s: &[u8]) {
         if std::str::from_utf8(s).is_err() {
             self.begin_array();
@@ -188,7 +185,8 @@ impl<'a> Stringify<'a> {
     }
 }
 
-/// Write `s` as a JSON string literal, Zig's escaping rules.
+/// Write `s` as a JSON string literal. Bytes from 0x20 up pass through
+/// unescaped.
 pub fn write_string(out: &mut Vec<u8>, s: &[u8]) {
     out.push(b'"');
     for &c in s {

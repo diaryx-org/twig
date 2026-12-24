@@ -1,6 +1,5 @@
-//! Document -> HTML renderer. Port of `src/languages/markdown/html.zig`: a
-//! thin adapter over the shared, language-neutral printer
-//! (`languages::html::serializer`).
+//! Document -> HTML renderer. A thin adapter over the shared, language-neutral
+//! printer (`twig_kit::html`).
 //!
 //! Markdown resolves `link`/`image` references at PARSE time, so the shared
 //! printer never looks a reference up here. Footnotes are the one Markdown
@@ -34,7 +33,7 @@ pub fn render(doc: &Document, out: &mut Vec<u8>, options: RenderOptions) -> Resu
     r.render_node(doc.ast.root)
 }
 
-/// Convenience wrapper: render to an owned buffer (Zig's `renderAlloc`).
+/// Convenience wrapper: render to an owned buffer.
 pub fn render_alloc(doc: &Document, options: RenderOptions) -> Result<Vec<u8>, RenderAllocError> {
     let mut out = Vec::new();
     render(doc, &mut out, options)?;

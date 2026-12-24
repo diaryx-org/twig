@@ -272,7 +272,7 @@ impl State {
     }
 }
 
-/// Zig's name for an I/O error, as messages print it.
+/// The name an I/O error is reported by.
 fn io_error_name(e: &std::io::Error) -> String {
     use std::io::ErrorKind::*;
     match e.kind() {
@@ -810,8 +810,8 @@ done"#
         let mut err = Vec::new();
         let result = check(&mut out, &mut err, None, &script, Some(crate::test_formats::djot()), &[]);
         let out = String::from_utf8(out).unwrap();
-        // As the Zig CLI prints it: djot records the doc's content span, and
-        // the helper's table does not.
+        // Djot records the doc's content span, and the helper's table does
+        // not.
         assert!(matches!(result, Err(CheckError::CheckFailed)), "{out}");
         assert_eq!(
             out,

@@ -1,6 +1,6 @@
 //! reStructuredText — the parser. Source bytes to twig's shared `Ast`, judged
-//! by `conformance`'s corpus comparison (`encode(parse(source)) ==
-//! case.doctree`). Port of `src/languages/rst/parser.zig`.
+//! by `conformance`'s corpus comparison
+//! (`encode(parse(source)) == case.doctree`).
 //!
 //! ── Scope of THIS file, today ───────────────────────────────────────────────
 //! Paragraphs, section titles/nesting, transitions, block quotes and comments,
@@ -37,7 +37,7 @@
 //! unchanged in the name.
 //!
 //! Spans are best-effort line-covering ranges; the corpus never checks them.
-//! As in Zig, the parse does NOT end with `compact::run`.
+//! The parse does NOT end with `compact::run`.
 
 use std::collections::HashSet;
 
@@ -111,7 +111,7 @@ struct BodyResult {
 /// The block construct a line opens — `Parser::classify`'s answer.
 #[derive(Clone, Copy, Debug)]
 enum BlockStart<'a> {
-    // Carried as in Zig; `parse_document` re-matches the title itself.
+    // Unread: `parse_document` re-matches the title itself.
     #[allow(dead_code)]
     Title(TitleMatch<'a>),
     Transition,
@@ -1007,7 +1007,7 @@ fn is_ws(c: u8) -> bool {
     c == b' ' || c == b'\t'
 }
 
-/// Zig's `std.mem.trimEnd(u8, s, " \t")`.
+/// `s` without its trailing spaces and tabs.
 fn trim_end(s: &[u8]) -> &[u8] {
     let mut e = s.len();
     while e > 0 && is_ws(s[e - 1]) {
@@ -1016,7 +1016,7 @@ fn trim_end(s: &[u8]) -> &[u8] {
     &s[..e]
 }
 
-/// Zig's `std.mem.trim(u8, s, " \t")`.
+/// `s` without the spaces and tabs either side.
 fn trim(s: &[u8]) -> &[u8] {
     let s = trim_end(s);
     let mut b = 0;

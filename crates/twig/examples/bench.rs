@@ -1,6 +1,6 @@
 //! `cargo run --release --example bench -- [--format <fmt>] [--iters N] <file>`
 //! — parse a document under a counting global allocator and report exactly how
-//! many allocations and how many bytes it costs. Port of `src/bench/main.zig`.
+//! many allocations and how many bytes it costs.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};

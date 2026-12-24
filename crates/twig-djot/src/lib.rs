@@ -1,13 +1,13 @@
-//! Djot: the entry point for this language module. Port of
-//! `src/languages/djot/djot.zig`. Wires the block scanner, inline scanner,
-//! and event-stream-to-AST builder together into one `parse` call.
+//! Djot: the entry point for this language module. Wires the block scanner,
+//! inline scanner, and event-stream-to-AST builder together into one `parse`
+//! call.
 //!
 //! Djot's block and inline levels are mutually interleaved (each
 //! paragraph/heading gets its own inline scan as the block scanner reaches its
 //! content) — see `event.rs` for how the pieces fit together.
 //!
 //! `parse` returns the shared `Document`: the tree, the position tables, and —
-//! in `Document.labels` — the label -> definition-node maps djot's render-time
+//! in `Document::labels` — the label -> definition-node maps djot's render-time
 //! reference resolution reads.
 
 pub(crate) use twig_kit::{ast, attrs_writer, document, span};
@@ -130,7 +130,7 @@ pub const SAMPLES: &[&[u8]] = &[
     b"| a | b |\n\n^ A _caption_\n",
 ];
 
-/// `samples` in djot.zig.
+/// [`SAMPLES`], as a function.
 pub fn samples() -> &'static [&'static [u8]] {
     SAMPLES
 }

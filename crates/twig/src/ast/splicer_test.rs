@@ -1,6 +1,6 @@
-//! Port of `src/ast/splicer.zig`'s tests. XML is the main vehicle: it has real
-//! spans and `content_span`, and can fail to parse — which exercises the
-//! rollback path. Markdown and djot cover the line-shaped formats.
+//! The splicer's tests. XML is the main vehicle: it has real spans and
+//! `content_span`, and can fail to parse — which exercises the rollback path.
+//! Markdown and djot cover the line-shaped formats.
 
 use super::*;
 use crate::ast::ops::Op;

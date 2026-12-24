@@ -1,8 +1,7 @@
-//! `cargo run --release --example bench_edit -- [--keys N] <file.dj>` — what
-//! a keystroke costs through a runtime row, against the compiled row it
-//! twins. Port of `src/bench/edit.zig`: the twin is djot's own parser written
-//! out as a node table and read back, so the difference between the two rows
-//! is what the runtime contract costs.
+//! `cargo run --release --example bench_edit -- [--keys N] <file.dj>` — what a
+//! keystroke costs through a runtime row, against the compiled row it twins.
+//! The twin is djot's own parser written out as a node table and read back, so
+//! the difference between the two rows is what the runtime contract costs.
 
 #[path = "../tests/common/mod.rs"]
 mod common;

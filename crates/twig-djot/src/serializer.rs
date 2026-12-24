@@ -1,5 +1,4 @@
-//! `Document` (a djot parse) -> canonical-ish Djot text. Port of
-//! `djot/serializer.zig`.
+//! `Document` (a djot parse) -> canonical-ish Djot text.
 
 use crate::ast::select::text_of;
 use crate::ast::{verse, Alignment, Ast, Attrs, Form, KeyVal, Kind, KindRef, NodeId, TextLeafKind};
@@ -48,7 +47,7 @@ fn fence_ticks(text: &[u8], min: usize) -> usize {
         if run >= best {
             best = run + 1;
         }
-        // Zig's `i = j` followed by the loop's own `i += 1`.
+        // The byte at `j` is no backtick, so the scan resumes past it.
         i = j + 1;
     }
     best
@@ -838,7 +837,7 @@ pub fn serialize_into(doc: &Document, out: &mut Vec<u8>) {
     }
 }
 
-/// Serialize a djot `Document` (`serializeAlloc` in Zig).
+/// Serialize a djot `Document`.
 pub fn serialize(doc: &Document) -> Vec<u8> {
     let mut out = Vec::new();
     serialize_into(doc, &mut out);

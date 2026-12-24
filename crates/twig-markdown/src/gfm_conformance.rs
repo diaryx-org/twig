@@ -1,16 +1,14 @@
 //! Acceptance test: runs `parse` + the Markdown HTML renderer against the
 //! GitHub-Flavored Markdown spec's EXTENSION examples
-//! (`testdata/gfm-spec-0.29-extensions.json`). Port of
-//! `src/languages/markdown/gfm_conformance.zig`; asserts zero failures.
+//! (`testdata/gfm-spec-0.29-extensions.json`). Asserts zero failures.
 //!
 //! Only the extensions: GFM 0.29 is defined against CommonMark 0.29, which
 //! disagrees with the 0.31.2 core `conformance.rs` already passes in full, so
-//! its core examples would pin a spec twig has moved past.
+//! its core examples would pin a spec twig does not follow.
 //!
-//! It renders through `markdown::html::render_alloc` — the real, user-facing
-//! path — so it covers the DIALECT PLUMBING end to end
-//! (`ParseOptions::GFM.dialect` -> `RenderOptions::dialect` ->
-//! `GFM_RENDER_OPTIONS`), not just the printer.
+//! It renders through `html::render_alloc` — the real, user-facing path — so
+//! it covers the DIALECT PLUMBING end to end (`ParseOptions::GFM.dialect` ->
+//! `RenderOptions::dialect` -> `GFM_RENDER_OPTIONS`), not just the printer.
 
 use super::conformance::load_spec;
 use crate::{html, parse, ParseOptions};

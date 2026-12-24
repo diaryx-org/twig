@@ -1,5 +1,4 @@
-//! `Document` (a Markdown parse) -> canonical-ish Markdown text. Port of
-//! `src/languages/markdown/serializer.zig`.
+//! `Document` (a Markdown parse) -> canonical-ish Markdown text.
 //!
 //! This is a structural printer from the shared `Ast`, not a source-preserving
 //! re-emitter: it writes one stable representation for each node kind.
@@ -100,7 +99,7 @@ fn fence_ticks(text: &[u8], min: usize) -> usize {
         if run >= best {
             best = run + 1;
         }
-        // Zig's `i = j` followed by the loop's `i += 1`.
+        // The byte at `j` is no backtick, so the scan resumes past it.
         i = j + 1;
     }
     best
@@ -507,8 +506,8 @@ impl<'a> Renderer<'a> {
                         class.extend_from_slice(t);
                     }
                 }
-                // Zig stores the buffer's slice as it stands NOW, so the
-                // value is a snapshot at the first `class` entry.
+                // The value is a snapshot at the first `class` entry: a later
+                // one adds nothing.
                 if !placed {
                     entries.push(KeyVal { key: b"class".to_vec(), value: Some(class.clone()) });
                 }
@@ -602,7 +601,6 @@ impl<'a> Renderer<'a> {
                         OrderedDelim::ParenBoth => format!("({n}) "),
                     };
                     self.render_list_item(item, marker.as_bytes(), ctx, *tight);
-                    // Zig's `n += 1` on a u32 traps on overflow.
                     n = n.checked_add(1).expect("ordered list number overflow");
                     first = false;
                 }
@@ -993,23 +991,23 @@ pub fn serialize_into(doc: &Document, out: &mut Vec<u8>) {
     }
 }
 
-/// Serialize `doc` as Markdown (Zig's `serializeAlloc`).
+/// Serialize `doc` as Markdown.
 pub fn serialize(doc: &Document) -> Vec<u8> {
     let mut out = Vec::new();
     serialize_into(doc, &mut out);
     out
 }
 
-/// Serialize a bare, language-agnostic `Ast` (e.g. one produced by a
-/// DIFFERENT format's parser, for `twig convert -o markdown`) as Markdown
-/// text (Zig's `serializeAstAlloc`). No parsed `Document` names the winning
-/// definitions, so this builds a throwaway one over [`Labels::index`].
+/// Serialize a bare, language-agnostic `Ast` (e.g. one produced by a DIFFERENT
+/// format's parser, for `twig convert -o markdown`) as Markdown text. No
+/// parsed `Document` names the winning definitions, so this builds a throwaway
+/// one over [`Labels::index`].
 pub fn serialize_ast(ast: &Ast) -> Vec<u8> {
     serialize_ast_spelled(ast, &[])
 }
 
 /// [`serialize_ast`] plus a spelling table, so a caller that DOES know how its
-/// lists were spelled round-trips them (Zig's `serializeAstSpelledAlloc`).
+/// lists were spelled round-trips them.
 pub fn serialize_ast_spelled(ast: &Ast, node_spelling: &[Option<Spelling>]) -> Vec<u8> {
     let mut doc = Document::from_ast(b"", ast.clone());
     doc.node_spelling = node_spelling.to_vec();

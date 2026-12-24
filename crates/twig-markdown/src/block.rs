@@ -1,6 +1,6 @@
 //! CommonMark block structure: source text -> `Document`, via an incremental
 //! line-by-line scan that mirrors the CommonMark spec's "Appendix: A parsing
-//! strategy". Port of `src/languages/markdown/block.zig`.
+//! strategy".
 //!
 //! Maintain a stack of currently OPEN block containers (the document, plus
 //! any block quotes / list items nested inside it) and, for each input line,
@@ -20,11 +20,11 @@
 //!
 //! ── Inline spans ─────────────────────────────────────────────────────────
 //! Block nodes get their `span` from `line_start`/`line_end`. Inline content
-//! is handed to the scanner as an ASSEMBLED buffer plus a list of
-//! [`Segment`]s mapping its runs back to the source (`append_mapped_source`
-//! records one; a synthetic byte such as the line-join `\n` is appended
-//! unmapped). Source offsets are recovered from borrowed slices of the source
-//! by pointer arithmetic, exactly as the Zig original does.
+//! is handed to the scanner as an ASSEMBLED buffer plus a list of [`Segment`]s
+//! mapping its runs back to the source (`append_mapped_source` records one; a
+//! synthetic byte such as the line-join `\n` is appended unmapped). Source
+//! offsets are recovered from borrowed slices of the source by pointer
+//! arithmetic.
 
 use std::collections::HashMap;
 
@@ -760,7 +760,8 @@ fn detect_html_block_start(s: &[u8], media_blocks: bool) -> Option<u8> {
     None
 }
 
-/// Lowercase only the first 4096 bytes, then search (Zig's `containsAnyCI`).
+/// Whether a needle (lowercase) is in the first 4096 bytes of `haystack`,
+/// ASCII case ignored.
 fn contains_any_ci(haystack: &[u8], needles: &[&[u8]]) -> bool {
     let n = haystack.len().min(4096);
     let lower = haystack[..n].to_ascii_lowercase();

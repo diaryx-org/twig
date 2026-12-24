@@ -3,10 +3,9 @@
 // This file exists mostly to be *compiled*: twig.h is hand-written and shipped
 // verbatim to C consumers, so without a C translation unit that includes it,
 // nothing in `cargo test` ever runs the C preprocessor or parser over it.
-// A header that only Rust ever reads can be broken C for months. It was:
-// TWIG_ALIGN_DEFAULT/LEFT/RIGHT/CENTER were once #defines *and* TwigAlignment
-// enumerators, so the preprocessor rewrote `TWIG_ALIGN_DEFAULT = 0,` into
-// `0 = 0,` and every C build died at the enum.
+// A header that only Rust ever reads can be broken C unnoticed: a name that is
+// both a #define and an enumerator, say, makes the preprocessor rewrite
+// `TWIG_ALIGN_DEFAULT = 0,` into `0 = 0,` and every C build die at the enum.
 //
 // The assertions below pin the part a compile check alone can't: that the codes
 // the header hands a C caller are the codes the library actually returns.
@@ -48,9 +47,7 @@ PIN(TWIG_GESTURE_WRAP_RANGE == 0);
 PIN(TWIG_GESTURE_TOGGLE_INLINE == 1);
 PIN(TWIG_GESTURE_TOGGLE_BLOCK_CONTAINER == 3);
 PIN(TWIG_GESTURE_INSERT_LINE_BREAK == 14);
-// The nine appended when the table, split and renumber gestures gained a
-// format gate. 14 stays pinned above: it was the end of the space once, and a
-// caller that cached it then must still find it there.
+// The rest of the space, by its landmarks.
 PIN(TWIG_GESTURE_SPLIT_BLOCK == 15);
 PIN(TWIG_GESTURE_JOIN_BLOCKS == 29);
 PIN(TWIG_GESTURE_MOVE_BLOCK == 31);
@@ -606,8 +603,7 @@ static void test_diagnostics_report_what_a_conversion_loses(void) {
 
 static void test_definitions_are_reachable_only_through_their_own_call(void) {
     // A footnote definition is resolved by label, so it is nobody's child: the
-    // flat array has TWO nodes with parent == TWIG_NO_NODE, which is exactly
-    // what the array's own documentation used to deny.
+    // flat array has TWO nodes with parent == TWIG_NO_NODE.
     const char *src = "text[^1]\n\n[^1]: note\n";
     TwigDocument *doc = NULL;
     CHECK(twig_parse((const uint8_t *)src, strlen(src), TWIG_FORMAT_MARKDOWN, &doc) ==
@@ -752,8 +748,8 @@ static void test_format_capability_matches_the_gestures(void) {
           TWIG_STATUS_OK);
     twig_editor_destroy(dj);
 
-    // The nine codes added last: a C caller can now ask BEFORE aiming a table
-    // edit at a document whose table twig can read and cannot write.
+    // A C caller can ask BEFORE aiming a table edit at a document whose table
+    // twig can read and cannot write.
     CHECK(twig_format_supports(TWIG_FORMAT_HTML, TWIG_GESTURE_TABLE_INSERT_ROW, 0,
                                &supported) == TWIG_STATUS_OK);
     CHECK(supported == 0);
@@ -808,8 +804,7 @@ static void test_format_capability_matches_the_gestures(void) {
                                &supported) == TWIG_STATUS_OK);
     CHECK(supported == 0);
 
-    // And the 0 is the answer the call itself gives, over a real HTML table —
-    // the edit that used to return OK having replaced it with pipe text.
+    // And the 0 is the answer the call itself gives, over a real HTML table.
     const char *html_table = "<table><tr><td>a</td></tr></table>";
     TwigEditor *ht = NULL;
     CHECK(twig_editor_create((const uint8_t *)html_table, strlen(html_table),

@@ -1,5 +1,4 @@
 //! A declarative document-pruning pass, layered over `select` + `Splicer`.
-//! Port of `src/ast/filter.zig`.
 //!
 //! Two selectors and a flag (`Options`):
 //!   - `drop`  — the candidate FAMILY (e.g. `directive[name=vis]`);
@@ -40,7 +39,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// The Zig error name (`@errorName`).
+    /// The variant's name, which `Display` prints.
     pub fn name(&self) -> &str {
         match self {
             Error::InvalidSelector => "InvalidSelector",

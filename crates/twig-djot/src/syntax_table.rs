@@ -1,6 +1,6 @@
 //! Djot's surface spelling — the table `Editor`'s authoring gestures consult.
-//! Port of `src/languages/djot/syntax.zig`. Every value here is a claim about
-//! what the djot parser will read back and what its serializer emits.
+//! Every value here is a claim about what the djot parser will read back and
+//! what its serializer emits.
 
 use twig_kit::syntax::{
     AlignmentCells, AttrSpelling, BlockAttrs, CodeFence, ContainerSpelling, Delims, DestEscapes, FootnoteSpelling,

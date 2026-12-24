@@ -1,5 +1,5 @@
 //! reStructuredText parse diagnostics — twig's OWN record of what went wrong,
-//! kept out of the tree. Port of `src/languages/rst/diagnostic.zig`.
+//! kept out of the tree.
 //!
 //! docutils reports parse problems by building `<system_message>` nodes into
 //! the doctree. Twig does not: the tree stays markup, and problems are
@@ -12,7 +12,7 @@
 //!
 //! Scope: Tier A, the core-parser messages. Tier B (directive/role machinery,
 //! generated from a directive schema twig does not have yet) and Tier C
-//! (Python implementation leakage) are deliberately absent — see `mod.rs`.
+//! (Python implementation leakage) are deliberately absent — see `lib.rs`.
 //!
 //! docutils separates a two-sentence message with a NEWLINE, not a space.
 
@@ -152,7 +152,7 @@ impl TableDefect {
 }
 
 /// What a code interpolates. A tagged union so that a code and its arguments
-/// cannot disagree. String members are owned bytes (Zig borrows).
+/// cannot disagree.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Args {
     #[default]

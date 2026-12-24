@@ -1,6 +1,6 @@
 //! Acceptance test: the vendored djot.js conformance corpus, rendered through
 //! THIS module's generic `serialize` with the parsed document's own labels as
-//! the `Context`. Port of `src/languages/html/conformance.zig`.
+//! the `Context`.
 
 use std::path::PathBuf;
 

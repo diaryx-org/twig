@@ -1,6 +1,6 @@
 //! AsciiDoc's surface spelling — the table `Editor`'s authoring gestures
 //! consult, and the one the AsciiDoc serializer reads its inline delimiters
-//! from. Port of `src/languages/asciidoc/syntax.zig`.
+//! from.
 //!
 //! ── The doubled forms ──────────────────────────────────────────────────────
 //! AsciiDoc spells every span twice: a CONSTRAINED form (`*bold*`) and an

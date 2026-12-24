@@ -1,9 +1,7 @@
 //! The behavioural assertions of `bindings/c/test/header_test.c`, restated
-//! over the Rust API. The C test pins two things: that its constants compile
-//! (gone with the C layer) and that the library does what the codes say —
-//! which is what is ported here, where `tests/binding.rs` does not already
-//! cover it. The runtime-language half (`twig_language_register`, the
-//! server) belongs to the runtime layer's tests.
+//! over the Rust API where `tests/binding.rs` does not already cover them. The
+//! runtime languages (`twig_language_register`, the server) are tested beside
+//! the runtime layer.
 
 mod common;
 

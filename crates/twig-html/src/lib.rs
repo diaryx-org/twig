@@ -1,8 +1,7 @@
-//! HTML: port of `src/languages/html/html.zig`. A forgiving HTML parser
-//! (`parser`) and a generic `Ast` -> HTML text renderer (`serializer`). The
-//! parser feeds generic markup into the shared AST; the serializer also
-//! covers the full semantic vocabulary (it is what the djot and Markdown HTML
-//! renderers drive).
+//! HTML: a forgiving parser ([`parser`]), and the language over it. The parser
+//! feeds generic markup into the shared AST; what prints it, the full semantic
+//! vocabulary included, is the generic `Ast` -> HTML renderer in
+//! `twig_kit::html`, which the djot and Markdown renderers drive too.
 
 pub(crate) use twig_kit::{ast, document, span};
 pub(crate) use twig_kit::Error;

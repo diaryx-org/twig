@@ -1,7 +1,5 @@
 //! [`Document`] — a one-shot parse and its whole read surface — and the read
-//! types it hands out. Port of the `twig_document_*` half of `src/c_abi.zig`:
-//! what was a borrowed C buffer is an owned Rust value here, built by the same
-//! walk over the same engine calls.
+//! types it hands out. Everything handed out is an owned value.
 
 use std::marker::PhantomData;
 use std::ops::Range;
@@ -174,9 +172,9 @@ impl DirectiveForm {
 
 // ── The document handle ─────────────────────────────────────────────────────
 
-/// What a [`Document`] is a view OF (`DocumentView` in `c_abi.zig`): a parse
-/// it owns, with the format and config it was parsed under, or a snapshot of
-/// an editor's live tree, which cannot render or serialize.
+/// What a [`Document`] is a view OF: a parse it owns, with the format and
+/// config it was parsed under, or a snapshot of an editor's live tree, which
+/// cannot render or serialize.
 #[derive(Clone, Debug)]
 enum View {
     Owned(reg::ParsedDoc),
@@ -236,7 +234,7 @@ impl Document {
         reg::render_html(parsed).map_err(|e| match e {
             reg::PrintFailure::UnsafeMetadata => Error::UnsafeMetadata,
             // The registry's other failures cannot happen over an
-            // already-parsed tree; Zig folds them into OutOfMemory.
+            // already-parsed tree.
             _ => Error::OutOfMemory,
         })
     }
@@ -500,7 +498,7 @@ fn check_id(d: &EngineDoc, id: u32) -> Result<(), Error> {
     Ok(())
 }
 
-/// `flatMatch`: a node id as a [`QueryMatch`].
+/// A node id as a [`QueryMatch`].
 pub(crate) fn flat_match(d: &EngineDoc, id: EngineId) -> QueryMatch {
     QueryMatch {
         node_id: id,
@@ -510,7 +508,7 @@ pub(crate) fn flat_match(d: &EngineDoc, id: EngineId) -> QueryMatch {
     }
 }
 
-/// `buildQueryMatches`.
+/// Every match of `selector`, in document order.
 pub(crate) fn query_matches(d: &EngineDoc, selector: &str) -> Result<Vec<QueryMatch>, Error> {
     let sel = select::parse(selector.as_bytes()).map_err(|_| Error::InvalidArgument)?;
     Ok(select::resolve_all(d, &sel)
@@ -570,7 +568,7 @@ fn bytes_string(b: &[u8]) -> String {
     String::from_utf8_lossy(b).into_owned()
 }
 
-/// `flatNodeOf` plus `fillAttrs` for one node.
+/// One snapshot node, its attributes included.
 fn flat_node_of(
     d: &EngineDoc,
     arena_id: EngineId,

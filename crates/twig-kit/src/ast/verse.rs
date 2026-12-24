@@ -1,5 +1,4 @@
-//! Verse — read a div classed `verse` as the `line_block` it spells. Port of
-//! `src/ast/verse.zig`.
+//! Verse — read a div classed `verse` as the `line_block` it spells.
 //!
 //! Markdown's `<div class="verse">` (under `html_elements`) and djot's
 //! `::: verse` are rewritten, in place, into the `line_block` AsciiDoc's

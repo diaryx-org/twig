@@ -385,8 +385,8 @@ pub fn writes_own_syntax(fmt: Format, target: Target) -> bool {
     target_for(fmt) == target
 }
 
-/// Whether `target` can be written from a bare tree (its `serializeFromAst`
-/// slot). XML's printer needs the `Document` it parsed, so it cannot.
+/// Whether `target` can be written from a bare tree. XML's printer needs the
+/// `Document` it parsed, so it cannot.
 pub fn target_serializes_from_ast(target: Target) -> bool {
     if let Some(r) = native(target.0) {
         return r.lang.serializes_from_ast();

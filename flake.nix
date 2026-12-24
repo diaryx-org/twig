@@ -47,8 +47,8 @@
           program = "${self.packages.${system}.twig}/bin/twig";
         };
 
-        # git-cliff comes with the shared shell, for scripts/changelog.sh and the
-        # generated region of CHANGELOG.md's Unreleased section.
+        # git-cliff comes with the shared shell, for the generated region of
+        # CHANGELOG.md's Unreleased section.
         devShells.default = diaryx-nix.devShells.${system}.rust;
       });
 }

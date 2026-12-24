@@ -1,5 +1,5 @@
 //! Structural table editing: add / remove / move rows and columns, and set a
-//! column's alignment. Port of `src/ast/table_edit.zig`.
+//! column's alignment.
 //!
 //! A table is a *grid*, so its edits are grid surgery, spliced back as one
 //! rebuilt table: the grid is read from the AST — cell CONTENT from each

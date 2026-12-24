@@ -1,7 +1,6 @@
 //! Shared parse-diagnostic machinery — the language-agnostic half of a
 //! diagnostic system: locating a byte offset in source text, and rendering the
 //! compiler-style `file:line:col: label: message` report with a caret.
-//! Port of `src/parse_diagnostic.zig`.
 //!
 //! Each language keeps its OWN `Code` enums and `describe()`/`short_label()`
 //! teaching messages and its own `Diagnostic`/`Report` shapes; only the

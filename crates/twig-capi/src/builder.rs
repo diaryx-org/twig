@@ -1,6 +1,6 @@
 //! `TwigBuilder` — programmatic construction of a document, and the
-//! render / serialize / dump / query of any subtree of it. Port of the
-//! builder half of `src/c_abi.zig` over the engine's `ast::Builder`.
+//! render / serialize / dump / query of any subtree of it, over the engine's
+//! `ast::Builder`.
 
 use std::ffi::c_int;
 
@@ -68,8 +68,8 @@ unsafe fn emit_node(b: *mut TwigBuilder, out_id: *mut u32, kind: impl FnOnce() -
     })
 }
 
-/// `voidKind`: the void-payload kind a `TwigNodeKind` code names. `div` and
-/// `span` build the containers they always did.
+/// The void-payload kind a `TwigNodeKind` code names. `div` and `span` build
+/// containers.
 fn void_kind(kind: c_int) -> Option<engine::Kind> {
     use engine::{Form, InlineMark as M, Kind as K};
     Some(match kind {
@@ -577,7 +577,7 @@ fn view_document(h: &BuilderHandle, root: u32) -> Document {
 }
 
 
-/// `serializeBuiltAst`: always from the bare tree, carrying the builder's
+/// Always from the bare tree, carrying the builder's
 /// spelling table where the target reads one.
 fn serialize_built_ast(doc: &Document, target: reg::Target) -> Result<Vec<u8>, TwigStatus> {
     reg::serialize_built(target, doc).map_err(|e| match e {

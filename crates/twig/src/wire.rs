@@ -1,7 +1,7 @@
 //! The helper wire: a runtime language served as newline-delimited JSON, one
-//! request line to one response line, with twig's node table in it. Port of
-//! `src/wire.zig`; `docs/proposals/runtime-languages.md` is the argument and
-//! `runtime.rs` is what a language becomes once registered.
+//! request line to one response line, with twig's node table in it.
+//! `docs/proposals/runtime-languages.md` is the argument and `runtime.rs` is
+//! what a language becomes once registered.
 //!
 //! ── The wire ───────────────────────────────────────────────────────────────
 //! Requests:
@@ -33,8 +33,8 @@
 //! ── Both ends ──────────────────────────────────────────────────────────────
 //! [`language`] is the CALLING end: a `runtime::Language` whose functions are
 //! requests over a [`Transport`], which is any way of trading one line for
-//! another — a child process's pipes (`cli/languages.rs`, `helper.rs`). The
-//! codec lives here, so no transport re-implements it. [`Server`] is the
+//! another — a child process's pipes (the CLI's `languages.rs`, `helper.rs`).
+//! The codec lives here, so no transport re-implements it. [`Server`] is the
 //! ANSWERING end: one request line to one response line over a
 //! `runtime::Language`.
 
@@ -48,8 +48,8 @@ use crate::runtime::{self, Call, Description, InvalidLanguage, Language, Registe
 /// its newline.
 pub trait Transport: Send + Sync {
     /// Send `request`; return the response line. An error is a transport that
-    /// failed — a helper that exited, a pipe that broke — named as Zig names
-    /// its error (`HelperExited`, `BrokenPipe`); `diag` may say more.
+    /// failed — a helper that exited, a pipe that broke — given by name
+    /// (`HelperExited`, `BrokenPipe`); `diag` may say more.
     fn exchange(&self, request: &[u8], diag: &mut String) -> Result<Vec<u8>, String>;
 }
 

@@ -1,8 +1,8 @@
 //! Parser for the `{#id .class key=val key="value"}` attribute shorthand that
 //! trails a generic directive (`inline.rs`'s text directives, `block.rs`'s
-//! leaf/container directives). Port of `attributes.zig`. This is the Markdown
-//! module's OWN parser — it deliberately does NOT reuse djot's. A directive's
-//! attributes always sit on a single line, so this is a plain one-shot scan.
+//! leaf/container directives). This is the Markdown module's OWN parser — it
+//! deliberately does NOT reuse djot's. A directive's attributes always sit on
+//! a single line, so this is a plain one-shot scan.
 //!
 //! ```text
 //! attributes <- '{' (ws* attribute)* ws* '}'

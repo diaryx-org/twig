@@ -1,7 +1,7 @@
 //! Document = a parsed [`Ast`] plus the source it was parsed from and the byte
-//! positions tying the two together. See `document.zig` for the criterion of
-//! what lives here: a fact belongs in `Document` iff two documents differing
-//! only in that fact render identically.
+//! positions tying the two together. The criterion of what lives here: a fact
+//! belongs in `Document` iff two documents differing only in that fact render
+//! identically.
 
 use std::collections::HashMap;
 

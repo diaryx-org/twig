@@ -1,5 +1,4 @@
-//! The authoring gestures' tests — port of `src/ast/editor_test.zig`, the
-//! spec for the editor.
+//! The authoring gestures' tests.
 //!
 //! Mostly they check THE REPARSED TREE, not the source bytes: source that
 //! merely looks right can still have ended a link early. Djot and Markdown
@@ -164,7 +163,7 @@ fn expect_visible_text(fx: &Fixture, expected: impl AsRef<[u8]>) {
     eq_str(expected, buf);
 }
 
-/// Field access on a `Kind`, as the Zig tests spell it (`kind.code_block.text`).
+/// Field access on a `Kind` (`kind.code_block.text`).
 trait KindFields {
     fn code_block_text(&self) -> &[u8];
     fn code_block_lang(&self) -> Option<&[u8]>;
@@ -395,8 +394,8 @@ fn toggleinline_bold_on_then_off_round_trips_in_both_formats() {
 #[test]
 fn toggleinline_a_selection_that_reaches_into_a_mark_s_delimiters_is_still_that_mark() {
     // A rich view draws no delimiters, so a drag that ends after the `d` of
-    // `**bold**` ends before its closing `**` or after it — both are the
-    // bold, and the second used to be wrapped again as `****bold****`.
+    // `**bold**` ends before its closing `**` or after it — both are the bold,
+    // and neither is wrapped again as `****bold****`.
     let mut md = mk("**bold** plain\n", crate::test_languages::markdown());
     md.ed.toggle_inline(Span::new(2, 8), InlineKind::Strong).unwrap();
     md.expect("bold plain\n");
@@ -506,7 +505,7 @@ fn toggleinline_html_spells_a_mark_as_a_tag_pair() {
 #[test]
 fn toggleinline_html_toggles_an_alias_tag_off_and_normalizes_on_the_way_back() {
     // `<b>` parses as `strong` but is not what the table spells. Stripping still
-    // works, because `Splicer.toggleInline` recovers the interior from the
+    // works, because `Splicer::toggle_inline` recovers the interior from the
     // parser's `content_span` rather than by matching the table's bytes — so an
     // alias needs no entry. The visible consequence is the normalization: what
     // comes back is `<strong>`, not the `<b>` that was there.
@@ -529,7 +528,7 @@ fn toggleinline_html_spells_every_kind_the_toolbar_vocabulary_names() {
     // Unlike Markdown — which refuses five of the eight — HTML spells all of
     // them, so no toolbar button is dark. (The two quote containers it cannot
     // spell are not in this vocabulary: the parser produces them, no gesture
-    // does. See `html/syntax.zig`.)
+    // does. See twig-html's `syntax_table.rs`.)
     for k in InlineKind::ALL {
         let mut one = mk("<p>a x b</p>\n", crate::test_languages::html());
         one.ed.wrap_range(Span::new(5, 6), k).unwrap();
@@ -541,9 +540,8 @@ fn toggleinline_html_s_raggedness_stops_at_what_has_no_native_spelling() {
     // The gestures whose construct HTML has no element for (a task box is a
     // form control, a footnote is a convention). All refused through the one
     // uniform path, none of them with a hand-written HTML arm. A heading, a
-    // literal, the containers, the code block and the link used to be on this
-    // list; they go through the renderers now — see the `… html` tests of
-    // each gesture.
+    // literal, the containers, the code block and the link go through the
+    // renderers instead — see the `… html` tests of each gesture.
     let mut fx = mk("<p>ab</p>\n", crate::test_languages::html());
     assert_eq!(fx.ed.toggle_task_item(3), Err(Error::UnsupportedFormat));
     assert_eq!(fx.ed.insert_footnote(3, b"a"), Err(Error::UnsupportedFormat));
@@ -561,9 +559,9 @@ fn wraprange_always_adds_even_over_an_existing_mark() {
 
 #[test]
 fn toggleinline_a_range_crossing_a_blank_line_marks_each_block_not_the_gap() {
-    // The bug this replaced: one pair around the whole range put the opener in
-    // the first paragraph and the closer in the second, which reparses fine —
-    // as two paragraphs carrying four literal asterisks and no mark at all.
+    // One pair around the whole range would put the opener in the first
+    // paragraph and the closer in the second, which reparses fine — as two
+    // paragraphs carrying four literal asterisks and no mark at all.
     let mut md = mk("one two\n\nthree four\n", crate::test_languages::markdown());
     md.ed.toggle_inline(Span::new(0, 19), InlineKind::Strong).unwrap();
     md.expect("**one two**\n\n**three four**\n");
@@ -666,7 +664,7 @@ fn wraprange_a_caret_is_not_a_range_and_still_opens_an_empty_pair() {
 
 #[test]
 fn wraprange_a_crossing_range_gets_one_pair_per_block_too() {
-    // `wrapRange` always adds — but "adds" still has to mean a mark, so it cuts
+    // `wrap_range` always adds — but "adds" still has to mean a mark, so it cuts
     // at the same boundaries the toggle does.
     let mut md = mk("one\n\ntwo\n", crate::test_languages::markdown());
     md.ed.wrap_range(Span::new(0, 8), InlineKind::Emph).unwrap();
@@ -695,7 +693,7 @@ fn a_range_past_the_source_is_refused_before_it_can_reach_the_splicer_s_assert()
 
 #[test]
 fn toggleinline_gfm_strikethrough_is_authorable_under_twig_s_defaults() {
-    // `~~x~~` reads back as a `delete` because `ParseOptions.strikethrough`
+    // `~~x~~` reads back as a `delete` because `ParseOptions::strikethrough`
     // defaults ON — so unlike `==x==`, the DEFAULT editor is the one that can
     // write it, and turning the extension off is what takes it away.
     let mut md = mk("a word b\n", crate::test_languages::markdown());
@@ -725,9 +723,9 @@ fn toggleinline_gfm_strikethrough_is_authorable_under_twig_s_defaults() {
 // The pair of gestures whose availability is a fact about the PARSE CONFIG
 // rather than about the format: `==x==` is literal text under default options
 // (so a toggle that wrote it could not unwrite it) and a `mark` under
-// `ParseOptions.highlight`, and the colour prefix is content until
+// `ParseOptions::highlight`, and the colour prefix is content until
 // `highlight_colors` says otherwise. Every fixture here therefore goes through
-// `initWith`, and the assertions are on the reparsed KIND — the only thing that
+// `mk_with`, and the assertions are on the reparsed KIND — the only thing that
 // proves the bytes came back as what they were meant to be.
 
 /// The `data-color` of the first `mark` in the reparsed tree, or None.
@@ -817,10 +815,10 @@ fn setmarkcolor_a_colour_the_format_cannot_spell_is_refused_not_written() {
 
 #[test]
 fn a_highlight_across_two_blocks_becomes_two_highlights_the_palette_can_reach() {
-    // The observation this whole per-block cut came from. A selection crossing
-    // a blank line used to produce `==one two\n\nthree four==`, which is not a
-    // highlight — so `setMarkColor` correctly refused, because there was no
-    // mark for it to colour. Now there are two, and each one is a caret away.
+    // A selection crossing a blank line is cut per block. One mark around it
+    // all, `==one two\n\nthree four==`, is not a highlight, so
+    // `set_mark_color` would find no mark to colour. As two marks, each one is
+    // a caret away.
     let mut fx = mk_with("one two\n\nthree four\n", crate::test_languages::markdown(), highlight_colors_cfg());
     fx.ed.toggle_inline(Span::new(0, 19), InlineKind::Mark).unwrap();
     fx.expect("==one two==\n\n==three four==\n");
@@ -865,7 +863,7 @@ fn setmarkcolor_a_caret_outside_any_highlight_edits_nothing() {
 #[test]
 fn authoring_a_coloured_highlight_is_the_two_gestures_in_order() {
     // The composition the API promises instead of a colour parameter on
-    // `toggleInline`: wrap, then colour at an offset inside the new mark —
+    // `toggle_inline`: wrap, then colour at an offset inside the new mark —
     // `start + 2`, the `==` being two bytes.
     let mut fx = mk_with("a word b\n", crate::test_languages::markdown(), highlight_colors_cfg());
     fx.ed.toggle_inline(Span::new(2, 6), InlineKind::Mark).unwrap();
@@ -935,9 +933,9 @@ fn setblock_paragraph_to_heading_and_back_both_formats() {
 
 #[test]
 fn setblock_a_block_keeps_the_quote_it_is_in_and_the_attribute_line_above_it() {
-    // Markdown's span for a paragraph in a quote begins at its `> `, which
-    // is the quote's, not the paragraph's to rewrite. Found by the gesture
-    // check (`contract.gestures`): the quote was lost on the way to a heading.
+    // Markdown's span for a paragraph in a quote begins at its `> `, which is
+    // the quote's, not the paragraph's to rewrite. The quote must survive the
+    // way to a heading.
     let mut md = mk("> Quote\n", crate::test_languages::markdown());
     md.ed.set_block(2, BlockKind::Heading, 2).unwrap();
     md.expect("> ## Quote\n");
@@ -962,9 +960,9 @@ fn setblock_a_setext_heading_s_underline_collapses_away() {
 
 #[test]
 fn setblock_a_markdown_paragraph_of_several_lines_becomes_one_heading_its_soft_breaks_joined() {
-    // `docs/tasks/closed/markdown-set-block-multi-line-paragraph.md`: the marker
-    // before the first line alone made `## a` a heading and `b` a paragraph,
-    // and reported success. An ATX heading is one line.
+    // An ATX heading is one line: a marker before the first line alone would
+    // make `## a` a heading and leave `b` a paragraph. See
+    // `docs/tasks/closed/markdown-set-block-multi-line-paragraph.md`.
     let mut md = mk("a\nb\n", crate::test_languages::markdown());
     md.ed.set_block(0, BlockKind::Heading, 2).unwrap();
     md.expect("## a b\n");
@@ -1128,7 +1126,7 @@ fn renumberorderedlists_each_nesting_level_restarts_at_1() {
 #[test]
 fn toggle_block_container_html_wraps_the_covered_blocks_in_a_quote_the_parser_reads_back() {
     // No line prefix to write — `<blockquote>` wraps — so the covered blocks
-    // go under a fresh `block_quote` node and `renderBlock` prints it. Both
+    // go under a fresh `block_quote` node and `render_block` prints it. Both
     // paragraphs, with the mark re-spelled from the tree.
     let mut fx = mk("<p>a <em>b</em></p>\n<p>c</p>\n<p>d</p>\n", crate::test_languages::html());
     toggle_container(&mut fx, 3, 21, ContainerKind::BlockQuote).unwrap();
@@ -1244,7 +1242,7 @@ fn toggle_block_container_html_takes_an_empty_container_back_off() {
 #[test]
 fn setblock_html_builds_the_heading_and_prints_it_inline_content_and_attributes_along() {
     // No marker to rewrite — `<h2>` carries its level in both ends — so the
-    // paragraph's children go under a fresh heading node and `renderBlock`
+    // paragraph's children go under a fresh heading node and `render_block`
     // spells it. The `<em>` survives because it is re-spelled from the tree,
     // and the `class` because the node's attributes ride along.
     let mut fx = mk("<p class=\"lead\">hello <em>x</em></p>\n<p>two</p>\n", crate::test_languages::html());
@@ -1344,7 +1342,7 @@ fn setblock_a_quote_s_blank_line_keeps_the_quote_with_the_space_djot_needs() {
 
 #[test]
 fn setblock_a_blank_line_inside_a_code_block_is_refused() {
-    // `innermostBlock` reports `None` here exactly as it does between blocks,
+    // `innermost_block` reports `None` here exactly as it does between blocks,
     // and only the line's OWNER tells them apart. Writing `# ` in would add no
     // heading and corrupt the listing.
     for f in [crate::test_languages::markdown(), crate::test_languages::djot()] {
@@ -1367,9 +1365,9 @@ fn setblock_paragraph_on_a_blank_line_is_a_no_op_not_an_error() {
 
 #[test]
 fn renumberorderedlists_a_quoted_list_renumbers_behind_its_prefix() {
-    // The markers sit behind `> `, so a scan from column zero finds `>` where it
-    // wants a digit. Every line failed the test, the region was copied verbatim,
-    // and the gesture returned OK having changed nothing.
+    // The markers sit behind `> `, so a scan from column zero would find `>`
+    // where it wants a digit, copy the region verbatim, and return OK having
+    // changed nothing.
     for f in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         let mut fx = mk("> 1. a\n> 2. b\n> 2. c\n", f);
         fx.ed.renumber_ordered_lists(2).unwrap();
@@ -1438,10 +1436,9 @@ fn renumberorderedlists_not_inside_an_ordered_list_is_noblock() {
 #[test]
 fn renumberorderedlists_a_format_that_spells_no_numbered_marker_refuses() {
     // An HTML `<ol>` parses into the same `ordered_list`/`list_item` nodes a
-    // Markdown one does, so the pass ran, found no `N.` run to rewrite, and
-    // reported the no-op as a success — a gesture that can only ever do nothing,
-    // answering as though it had done something. The number is in the tag here,
-    // not in the line.
+    // Markdown one does, but the number is in the tag, not in the line: there
+    // is no `N.` run to rewrite. A gesture that can only ever do nothing
+    // refuses rather than report the no-op as a success.
     let src = "<ol><li>a</li><li>b</li></ol>";
     let mut fx = mk(src, crate::test_languages::html());
     assert_eq!(fx.ed.renumber_ordered_lists(8), Err(Error::UnsupportedFormat));
@@ -1524,8 +1521,8 @@ fn table_edits_re_spell_in_the_format_s_own_dialect_not_gfm_s() {
     // Djot's delimiter row carries no padding and keeps every cell three wide
     // (`|:-:|`, never `| :---: |`): djot.js steps one byte past the bar before
     // matching the dashes, so the Markdown spelling reads there as an ordinary
-    // data row and the table loses its header. Before `Syntax.table_spelling`
-    // this file wrote Markdown's skeleton into every format it could extract.
+    // data row and the table loses its header. `Syntax::table_spelling` is
+    // what keeps the two apart.
     let mut fx = mk("|a|b|\n|---|---|\n|1|2|\n", crate::test_languages::djot());
     fx.ed.table_set_alignment(1, Alignment::Center).unwrap(); // caret in column `a`
     fx.expect("| a | b |\n|:-:|---|\n| 1 | 2 |\n");
@@ -1539,12 +1536,12 @@ fn table_edits_re_spell_in_the_format_s_own_dialect_not_gfm_s() {
 #[test]
 fn table_gestures_refuse_a_format_with_no_table_spelling_and_touch_nothing() {
     // The destructive case the gate exists for, and the reason it is checked
-    // BEFORE the grid is extracted. HTML's parser lowers `<table>/<tr>/<td>` to
-    // the same `table`/`row`/`cell` nodes a pipe table produces, so extraction
-    // used to succeed and the rebuilt pipe text was spliced over the elements —
-    // which HTML reparses as a paragraph. A document that still parses is one
-    // the splicer will not roll back, so there was no `EditConflict` and no
-    // error at all: the table was simply gone.
+    // BEFORE the grid is extracted. HTML's parser lowers `<table>/<tr>/<td>`
+    // to the same `table`/`row`/`cell` nodes a pipe table produces, so
+    // extraction would succeed and the rebuilt pipe text would be spliced over
+    // the elements — which HTML reparses as a paragraph. A document that still
+    // parses is one the splicer will not roll back, so the table would be gone
+    // with no `EditConflict` and no error at all.
     let src = "<table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>";
     let mut fx = mk(src, crate::test_languages::html());
     let caret = find_sub(src, b"a").unwrap(); // inside the first cell
@@ -1677,7 +1674,7 @@ fn inserttable_a_format_with_no_table_spelling_refuses_before_it_reads_anything(
 /// The name a reparsed container carries, wherever the format put it: its own
 /// `name`, or the `class` that holds it where the format has no other place
 /// (djot's fence is anonymous, AsciiDoc's open block carries a style). The
-/// disjunction `Syntax.names_leaf_containers` claims, asked of a real tree.
+/// disjunction `Syntax::names_leaf_containers` claims, asked of a real tree.
 
 #[test]
 fn insertdirective_a_named_leaf_container_of_its_own_after_the_caret_s_block() {
@@ -1694,7 +1691,7 @@ fn insertdirective_a_named_leaf_container_of_its_own_after_the_caret_s_block() {
 #[test]
 fn insertdirective_a_caret_on_the_blank_line_between_blocks_adds_no_second_blank() {
     // The separator that is already there is the one the block gets; the
-    // gesture writes what is missing and nothing more (`insertBlockAfter`).
+    // gesture writes what is missing and nothing more (`insert_block_after`).
     let mut fx = mk_with("a\n\nb\n", crate::test_languages::markdown(), directives_cfg());
     fx.ed.insert_directive(2, b"page-break", None, &[]).unwrap();
     fx.expect("a\n\n::page-break\n\nb\n");
@@ -1835,7 +1832,7 @@ fn insertdirective_djot_spells_an_empty_fence_whose_name_comes_back_as_a_class()
     fx.expect("a\n\n::: page-break\n:::\n");
     // Djot's div is ANONYMOUS — it carries its identity as a class — so the
     // reparsed container is nameless and the class is where the name is. That
-    // is the caveat `Syntax.names_leaf_containers` states.
+    // is the caveat `Syntax::names_leaf_containers` states.
     expect_container_carrying(&fx, "page-break");
     let id = fx.find(KindRef::Tag(Tag::Container)).expect("NoContainer");
     eq_str("", fx.ed.ast_view().kind(id).container_name());
@@ -1879,7 +1876,7 @@ fn insertdirective_a_name_outside_the_directive_grammar_is_refused_and_touches_n
     // rather than a nameless directive.
     assert_eq!(fx.ed.insert_directive(0, b"", None, &[]), Err(Error::InvalidName));
     // A line end would end the block inside its own opener, leaving the tail as
-    // ordinary text — the same reason `insertLink` refuses one in a destination.
+    // ordinary text — the same reason `insert_link` refuses one in a destination.
     assert_eq!(fx.ed.insert_directive(0, b"a\nb", None, &[]), Err(Error::InvalidName));
     // And the three that look harmless and are not. Each one is a DIFFERENT
     // wrong document per format, which is why the grammar is checked in the
@@ -1890,7 +1887,7 @@ fn insertdirective_a_name_outside_the_directive_grammar_is_refused_and_touches_n
     assert_eq!(fx.ed.insert_directive(0, b"a b", None, &[]), Err(Error::InvalidName));
     assert_eq!(fx.ed.insert_directive(0, b"]{", None, &[]), Err(Error::InvalidName));
     assert_eq!(fx.ed.insert_directive(0, b"1x", None, &[]), Err(Error::InvalidName));
-    // A colon is the one Markdown's own `scanName` would take and djot would
+    // A colon is the one Markdown's own `scan_name` would take and djot would
     // not — `::: a:b` reparses as a paragraph — so a format-neutral gesture
     // refuses it too.
     assert_eq!(fx.ed.insert_directive(0, b"a:b", None, &[]), Err(Error::InvalidName));
@@ -1912,7 +1909,7 @@ fn insertdirective_a_label_the_brackets_cannot_hold_is_refused_and_touches_nothi
     assert_eq!(fx.ed.insert_directive(0, b"a", Some(b"x\ny"), &[]), Err(Error::InvalidLabel));
     // A bracket closes the `[…]` early: `::page-break[]]` reparses as an
     // INLINE directive with a stray `]` beside it, not as the block that was
-    // asked for. Same reasoning as `insertFootnote`'s reference brackets.
+    // asked for. Same reasoning as `insert_footnote`'s reference brackets.
     assert_eq!(fx.ed.insert_directive(0, b"page-break", Some(b"]"), &[]), Err(Error::InvalidLabel));
     assert_eq!(fx.ed.insert_directive(0, b"page-break", Some(b"[x"), &[]), Err(Error::InvalidLabel));
     fx.expect("a\n");
@@ -1926,7 +1923,7 @@ fn insertdirective_a_label_the_brackets_cannot_hold_is_refused_and_touches_nothi
 #[test]
 fn insertdirective_asciidoc_s_native_spelling_keeps_the_name_and_drops_the_attributes() {
     // `<<<` is three characters with nowhere to hang a `src`, so the claim
-    // `Syntax.names_leaf_containers` makes is the NAME's and not the
+    // `Syntax::names_leaf_containers` makes is the NAME's and not the
     // attributes'. Pinned here so the loss is stated rather than discovered:
     // the same name written as an open block (`insertDirective: AsciiDoc
     // writes the spelling it has`) carries them fine.
@@ -1989,9 +1986,9 @@ fn insertlinebreak_off_cell_is_noblock_even_where_the_format_spells_one() {
 }
 
 // ── opening a container on a blank line ────────────────────────────────────
-// `setBlock` has always opened `# ` where there is no block to convert; these
-// are the same gesture for the three container buttons beside it, which used to
-// answer `error.NoBlock` there and do nothing. See `openContainerOnBlankLine`.
+// `set_block` opens `# ` where there is no block to convert; these are the
+// same gesture for the three container buttons beside it. See
+// `open_container_on_blank_line`.
 
 #[test]
 fn toggle_block_container_a_blank_line_opens_an_empty_container() {
@@ -2031,7 +2028,7 @@ fn toggle_block_container_an_opened_container_reparses_as_one() {
 fn toggle_block_container_a_bullet_opened_on_a_quote_s_blank_line_stays_in_the_quote() {
     // The line's own `>` is kept and the marker written after it, with the
     // space djot needs after the last `>` even though the blank line carries
-    // none — `openBlockOnBlankLine`'s rule, for the same reason.
+    // none — `open_block_on_blank_line`'s rule, for the same reason.
     for fmt in [crate::test_languages::djot(), crate::test_languages::markdown()] {
         let mut fx = mk("> a\n>\n", fmt);
         toggle_container(&mut fx, 4, 4, ContainerKind::BulletList).unwrap();
@@ -2054,8 +2051,8 @@ fn toggle_block_container_no_blank_line_is_added_when_one_is_already_above() {
 
 #[test]
 fn toggle_block_container_the_same_button_twice_takes_the_empty_container_back_off() {
-    // A toggle has to go both ways. Quote pressed twice used to nest `> > ` and
-    // Bulleted pressed twice failed outright, leaving a button that could not be
+    // A toggle has to go both ways: quote pressed twice must not nest `> > `,
+    // and bulleted pressed twice must not fail, or the button could not be
     // un-pressed until the author typed something into it.
     for fmt in [crate::test_languages::djot(), crate::test_languages::markdown()] {
         let mut q = mk("a\n\nb\n", fmt);
@@ -2100,9 +2097,9 @@ fn toggle_block_container_un_quoting_an_empty_nested_quote_leaves_the_outer_one(
 #[test]
 fn toggle_block_container_a_blank_line_inside_a_code_block_wraps_the_block_not_the_line() {
     // The other half of "a blank line opens a container": this blank is the
-    // listing's own body, and `coveredBlocks` resolves it to the code block
+    // listing's own body, and `covered_blocks` resolves it to the code block
     // rather than to nothing — so the gesture wraps the whole fence and never
-    // reaches `openContainerOnBlankLine`. Writing a marker into the blank
+    // reaches `open_container_on_blank_line`. Writing a marker into the blank
     // instead would add no list and corrupt the code.
     for fmt in [crate::test_languages::djot(), crate::test_languages::markdown()] {
         let mut fx = mk("```\na\n\nb\n```\n", fmt);
@@ -2167,7 +2164,7 @@ fn insert_link_an_empty_range_autolinks_a_bare_email_both_formats() {
 fn insert_link_the_formats_disagree_on_what_a_mailto_autolink_is() {
     // Markdown reads `mailto:a@b.dev` as a URI (it has a scheme); djot classifies
     // on content and sees the `@` first. Both autolink it — as different kinds.
-    // This is why `autolinkCovering` matches url AND email in both formats.
+    // This is why `autolink_covering` matches url AND email in both formats.
     let mut md = mk("ab\n", crate::test_languages::markdown());
     insert_link(&mut md, 1, 1, "mailto:a@b.dev").unwrap();
     md.expect("a<mailto:a@b.dev>b\n");
@@ -2242,7 +2239,7 @@ fn insert_link_an_email_autolink_re_points_like_a_url_one() {
 fn insert_link_a_mailto_autolink_re_points_though_the_formats_disagree_on_its_kind() {
     // The node kind is not a property of the destination: djot calls this an
     // `email`, Markdown a `url`. Matching one kind per format would leave the
-    // other format's `<mailto:…>` to be corrupted exactly as before.
+    // other format's `<mailto:…>` to be corrupted.
     let mut dj = mk("see <mailto:a@b.dev> ok\n", crate::test_languages::djot());
     insert_link(&mut dj, 10, 10, "mailto:c@d.dev").unwrap();
     dj.expect("see <mailto:c@d.dev> ok\n");
@@ -2272,19 +2269,18 @@ fn insert_link_an_autolink_s_boundaries_read_like_a_link_s_start_in_end_out() {
 
 #[test]
 fn insert_link_a_selection_over_half_an_autolink_s_url_re_points_it_never_splices_into_it() {
-    // The repro: selecting the back half of the URL used to splice a link into
-    // the middle of it — `see <https://x[.dev](https://y.dev)> ok`. The `<…>`
-    // still closes, so that reparsed as ONE `url` whose destination was the
-    // garbage in between: the caller's link silently gone, replaced by a URL
-    // pointing somewhere nobody asked for, with the autolink intact to hide it.
+    // Selecting the back half of the URL must not splice a link into the
+    // middle of it: `see <https://x[.dev](https://y.dev)> ok` still closes its
+    // `<…>`, so it reparses as ONE `url` whose destination is the garbage in
+    // between, with the autolink intact to hide it.
     for fmt in [crate::test_languages::djot(), crate::test_languages::markdown()] {
         // bytes 14..18 are `.dev`, inside the URL.
         let mut back = mk("see <https://x.dev> ok\n", fmt);
         insert_link(&mut back, 14, 18, "https://y.dev").unwrap();
         back.expect("see <https://y.dev> ok\n");
 
-        // …and the front half (`https://x`, 5..14), which mangled the autolink
-        // into literal text instead.
+        // …and the front half (`https://x`, 5..14), where a splice would
+        // mangle the autolink into literal text.
         let mut front = mk("see <https://x.dev> ok\n", fmt);
         insert_link(&mut front, 5, 14, "https://y.dev").unwrap();
         front.expect("see <https://y.dev> ok\n");
@@ -2527,9 +2523,10 @@ fn insert_image_an_empty_range_is_a_perfectly_good_image() {
 
 #[test]
 fn insert_image_whitespace_in_the_destination_takes_the_format_s_spelling() {
-    // The bug this op exists to make impossible. Markdown ends a destination at
-    // the first space, so `![](my cat.png)` is not an image at all; djot gives
-    // `<…>` no meaning, so wrapping there would point at the literal characters.
+    // The mistake this op exists to make impossible. Markdown ends a
+    // destination at the first space, so `![](my cat.png)` is not an image at
+    // all; djot gives `<…>` no meaning, so wrapping there would point at the
+    // literal characters.
     let mut md = mk("w\n", crate::test_languages::markdown());
     insert_image(&mut md, 0, 1, "my cat.png").unwrap();
     md.expect("![w](<my cat.png>)\n");
@@ -2563,7 +2560,7 @@ fn insert_image_refuses_a_newline_destination_and_a_parse_only_format() {
 #[test]
 fn insert_link_html_builds_the_link_over_the_selection_and_prints_it() {
     // No `[text](dest)` alphabet — the destination lives in an attribute — so
-    // the covered inline nodes go under a `link` node and `renderBlock` prints
+    // the covered inline nodes go under a `link` node and `render_block` prints
     // it. The mark is re-spelled from the tree and the destination is read
     // back out of the attribute.
     let mut fx = mk("<p>see <em>this</em> now</p>\n", crate::test_languages::html());
@@ -2641,7 +2638,7 @@ fn insert_link_asciidoc_prints_dest_text_through_its_renderer_and_reads_it_back(
 }
 
 // ── literal text ─────────────────────────────────────────────────────────────
-// The assertions read the REPARSED tree (via `expectVisibleText`), not the
+// The assertions read the REPARSED tree (via `expect_visible_text`), not the
 // spelled source: source that merely holds a `\*` still has to prove it reparses
 // to a literal `*` and not to emphasis. Both formats, because their inline
 // alphabets diverge in exactly the bytes these escape.
@@ -2749,7 +2746,7 @@ fn insert_literal_a_lone_backslash_round_trips_as_a_backslash() {
 
 #[test]
 fn insert_literal_html_spells_a_literal_with_entities_and_reads_it_back() {
-    // No backslash to spell a literal with, so `renderText` is HTML's own:
+    // No backslash to spell a literal with, so `render_text` is HTML's own:
     // the reparse decodes the entities back to the bytes that went in, and no
     // tag was minted on the way.
     // (No trailing newline: HTML's parser keeps inter-block whitespace as a
@@ -2837,11 +2834,11 @@ fn thematic_break_the_blank_line_above_is_what_keeps_from_being_a_setext_heading
 
 #[test]
 fn thematic_break_an_unterminated_last_line_is_ended_before_the_blank_above() {
-    // A document being typed has no newline after its last line yet. The blank
-    // above was written as a bare `\n`, which on such a line only terminates
-    // it: `a` gained `\n---\n` flush underneath and became a setext heading —
-    // the failure the previous test exists to prevent, reachable from the
-    // commonest caret of all, the end of what was just typed.
+    // A document being typed has no newline after its last line yet. A blank
+    // above written as a bare `\n` would only terminate that line: `a` would
+    // gain `\n---\n` flush underneath and become a setext heading — the
+    // failure the previous test holds off, reachable from the commonest caret
+    // of all, the end of what was just typed.
     for fmt in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         let mut fx = mk("a", fmt);
         fx.ed.insert_thematic_break(1).unwrap();
@@ -2879,7 +2876,7 @@ fn thematic_break_inside_a_quote_it_stays_inside_the_quote() {
 
 #[test]
 fn thematic_break_inside_a_list_it_splits_the_list_rather_than_corrupting_it() {
-    // `containerPrefix` reproduces quote markers but not a list item's indent,
+    // `container_prefix` reproduces quote markers but not a list item's indent,
     // so the rule lands at column zero after the caret's item. Nothing is
     // swallowed — the list becomes two lists with a rule between — which is why
     // this is allowed rather than refused.
@@ -2897,10 +2894,10 @@ fn thematic_break_inside_a_list_it_splits_the_list_rather_than_corrupting_it() {
 
 #[test]
 fn thematic_break_inside_a_code_fence_it_lands_after_the_fence_not_in_the_body() {
-    // `innermostBlock` knew only `para`/`heading`, so a caret in a code block
-    // read as "no block here" and the rule went at the caret's LINE end — inside
-    // the fence, where `---` is just text. The document gained no rule at all and
-    // the code body silently grew a line. `lineOwningBlock` sees the code block.
+    // `innermost_block` knows only `para`/`heading`, so a rule placed by it
+    // from a caret in a code block would go at the caret's LINE end — inside
+    // the fence, where `---` is just text. `line_owning_block` sees the code
+    // block.
     for fmt in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         let mut fx = mk("```\nabc\ndef\n```\n", fmt);
         fx.ed.insert_thematic_break(5).unwrap(); // caret inside `abc`
@@ -2948,10 +2945,8 @@ fn thematic_break_an_existing_blank_line_below_is_not_doubled() {
 
 #[test]
 fn thematic_break_a_caret_on_a_blank_line_between_blocks_puts_the_rule_on_that_line() {
-    // With no block owning a blank line, the rule used to go after it and
-    // then add its own blank above — two blanks over the rule, one under.
-    // The blank the caret sits on is a separator, and the rule takes its
-    // place: one blank each side, in whichever format.
+    // No block owns a blank line. The blank the caret sits on is a separator,
+    // and the rule takes its place: one blank each side, in whichever format.
     for fmt in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         let mut fx = mk("a\n\nb\n", fmt);
         fx.ed.insert_thematic_break(2).unwrap();
@@ -2976,7 +2971,7 @@ fn thematic_break_a_blank_line_the_document_ends_on_stays_below_the_rule() {
 fn thematic_break_a_blank_first_line_takes_the_rule_with_no_blank_above_it() {
     // What a split at a paragraph's start leaves — `\npara` with the caret on
     // the new blank — and where a consumer aiming "before the paragraph"
-    // through a gesture that only knows "after" ends up. Before, `\n\n---`.
+    // through a gesture that only knows "after" ends up.
     let mut fx = mk("\npara\n", crate::test_languages::markdown());
     fx.ed.insert_thematic_break(0).unwrap();
     fx.expect("---\n\npara\n");
@@ -3057,10 +3052,10 @@ fn split_block_at_the_end_of_a_list_item_it_opens_an_empty_sibling() {
 
 #[test]
 fn split_block_a_nested_item_s_new_sibling_keeps_its_nesting_depth() {
-    // `listMarkerAt` puts `start` at the bullet, so taking the marker from there
-    // dropped the indent and dumped the new item at column zero — out of its own
-    // list and into the enclosing one. The indent between the quote prefix and
-    // the bullet IS the nesting.
+    // `list_marker_at` puts `start` at the bullet, so a marker taken from
+    // there would drop the indent and put the new item at column zero — out of
+    // its own list and into the enclosing one. The indent between the quote
+    // prefix and the bullet IS the nesting.
     let mut two = mk("- a\n  - b c\n", crate::test_languages::markdown());
     two.ed.split_block(9).unwrap();
     two.expect("- a\n  - b\n  - c\n");
@@ -3177,7 +3172,7 @@ fn split_block_a_refusal_still_reports_against_the_block_pointed_at() {
 fn split_block_a_list_marker_is_repeated_as_written_not_rebuilt() {
     // `*` stays `*` and `1)` stays `1)` — the author's spelling survives. An
     // ordered split repeats the NUMBER too; both formats renumber on render, and
-    // `renumberOrderedLists` is the gesture for fixing the source.
+    // `renumber_ordered_lists` is the gesture for fixing the source.
     let mut star = mk("* ab\n", crate::test_languages::markdown());
     star.ed.split_block(3).unwrap();
     star.expect("* a\n* b\n");
@@ -3307,7 +3302,7 @@ fn split_block_a_table_is_noteditable() {
 #[test]
 fn split_block_a_setext_heading_is_noteditable_not_silently_normalised() {
     // Its `---` underline belongs to a block that would no longer be under it.
-    // `setBlock` converts one to ATX, which makes the split work.
+    // `set_block` converts one to ATX, which makes the split work.
     let mut fx = mk("ab\n---\n", crate::test_languages::markdown());
     assert_eq!(fx.ed.split_block(1), Err(Error::NotEditable));
     fx.expect("ab\n---\n");
@@ -3354,10 +3349,10 @@ fn split_block_at_a_paragraph_s_end_the_empty_block_is_unrepresentable() {
 fn split_block_a_format_that_doesn_t_divide_blocks_with_a_blank_line_refuses() {
     // The separator every case above writes means "two blocks" only where a
     // blank line separates blocks. Inside an HTML `<p>` it is insignificant
-    // whitespace: the gesture wrote its newlines, the reparse gave back the one
-    // paragraph it started with, and success was reported for an edit that had
-    // changed nothing about the document's shape. The refusal is checked before
-    // a byte is read, so the source is untouched rather than merely restored.
+    // whitespace: the reparse would give back the one paragraph it started
+    // with, and success would be reported for an edit that changed nothing
+    // about the document's shape. The refusal is checked before a byte is
+    // read, so the source is untouched rather than merely restored.
     let src = "<p>ab</p>";
     let mut fx = mk(src, crate::test_languages::html());
     assert_eq!(fx.ed.split_block(4), Err(Error::UnsupportedFormat)); // between `a` and `b`
@@ -3434,9 +3429,9 @@ fn join_blocks_a_marker_heading_is_one_line_so_what_continues_it_is_a_space() {
 #[test]
 fn join_blocks_a_multi_line_b_joined_into_a_marker_heading_becomes_one_line() {
     // A marker heading is ONE LINE by its own spelling, so B's own line ends
-    // cannot survive into it: `# T` + `xx`/`yy` wrote `# T xx`/`yy` — a
-    // heading and a paragraph, two blocks, from a gesture reporting it had
-    // made one.
+    // cannot survive into it: `# T` + `xx`/`yy` written as `# T xx`/`yy` would
+    // be a heading and a paragraph, two blocks, from a gesture reporting it
+    // had made one.
     let mut fx = mk("# T\n\nxx\nyy\n", crate::test_languages::markdown());
     fx.ed.join_blocks(6).unwrap();
     fx.expect("# T xx yy\n");
@@ -3461,9 +3456,9 @@ fn join_blocks_a_multi_line_b_joined_into_a_marker_heading_becomes_one_line() {
 #[test]
 fn join_blocks_b_s_first_line_may_not_become_a_s_setext_underline() {
     // The one line-start construct that rewrites the block ABOVE it instead of
-    // opening one of its own. `above` + `===` wrote `above\n===\n`, which
-    // reparses as a heading and no paragraph at all — B's text became A's
-    // spelling, and the caller's two paragraphs became one heading.
+    // opening one of its own. `above` + `===` written as `above\n===\n`
+    // reparses as a heading and no paragraph at all: B's text would become A's
+    // spelling, and the caller's two paragraphs one heading.
     let mut fx = mk("above\n\n===\n", crate::test_languages::markdown());
     fx.ed.join_blocks(8).unwrap();
     fx.expect("above\n\\===\n");
@@ -3499,8 +3494,8 @@ fn join_blocks_b_s_first_line_may_not_become_a_s_setext_underline() {
 fn join_blocks_a_s_tail_carries_closing_markup_never_separator_lines() {
     // A Markdown `block_quote`'s span covers its own trailing marker lines, so
     // the tail of `a` in `> a\n>\n` is `"\n>\n"` — which is not closing markup
-    // at all. Written past the joined text it left a stray `>` line below it,
-    // and a second join piled up another.
+    // at all. Written past the joined text it would leave a stray `>` line
+    // below it, and a second join would pile up another.
     let mut fx = mk("> a\n>\n\n> b\n", crate::test_languages::markdown());
     fx.ed.join_blocks(8).unwrap();
     fx.expect("> a\n> b\n");
@@ -3516,9 +3511,9 @@ fn join_blocks_a_s_tail_carries_closing_markup_never_separator_lines() {
     assert_eq!(1usize, several.count(KindRef::Tag(Tag::Para)));
 
     // djot's `section` ends at its last child, so A's tail there is the line
-    // end of its own last line and nothing more. Two blocks under ONE section,
-    // where the heading that was B used to be copied out past the joined text
-    // as well as left where it stood.
+    // end of its own last line and nothing more. Two blocks under ONE section:
+    // the heading that was B must not be copied out past the joined text as
+    // well as left where it stood.
     let mut dj = mk("# H\n\npara\n\n# H2\n\nx\n", crate::test_languages::djot());
     dj.ed.join_blocks(13).unwrap();
     dj.expect("# H\n\npara\nH2\n\nx\n");
@@ -3571,9 +3566,9 @@ fn join_blocks_b_s_markers_go_and_the_joined_text_takes_a_s_presentation() {
     assert_eq!(2usize, into.count(KindRef::Tag(Tag::Para)));
 
     // AsciiDoc puts B's metadata INSIDE B's own span and records no content
-    // span to divide it from the text, so the whole span came through as
-    // content and `[.lead]` landed in the joined paragraph as literal text.
-    // The inline children are where the text is when no span table says.
+    // span to divide it from the text, so taking the whole span as content
+    // would land `[.lead]` in the joined paragraph as literal text. The inline
+    // children are where the text is when no span table says.
     let mut attr = mk("above\n\n[.lead]\nbelow\n", crate::test_languages::asciidoc());
     attr.ed.join_blocks(15).unwrap();
     attr.expect("above\nbelow\n");
@@ -3693,9 +3688,9 @@ fn join_blocks_a_gap_it_cannot_see_across_is_refused_not_destroyed() {
     // splice, and neither walk that finds them can see all of it.
     //
     // A Markdown LINK REFERENCE DEFINITION is not a node — the parser keeps it
-    // as a lookup table — so no tree walk could be written that sees one. This
-    // joined to `alpha\nbeta\n` and took the definition, and every link that
-    // resolved through it, with it.
+    // as a lookup table — so no tree walk could be written that sees one.
+    // Joining to `alpha\nbeta\n` would take the definition with it, and every
+    // link that resolves through it.
     let r#ref = "alpha\n\n[ref]: /zed\n\nbeta\n";
     let mut ref_fx = mk(r#ref, crate::test_languages::markdown());
     assert_eq!(ref_fx.ed.join_blocks(20), Err(Error::NotEditable));
@@ -3714,7 +3709,7 @@ fn join_blocks_a_gap_it_cannot_see_across_is_refused_not_destroyed() {
     caption_fx.expect(caption);
 
     // The other half: a container HOLDING NO LEAF BLOCK is in the tree, and
-    // `precedingLeafBlock` steps straight over it looking for text.
+    // `preceding_leaf_block` steps straight over it looking for text.
     let div = "alpha\n\n<div>\n\n</div>\n\nbeta\n";
     let mut div_fx = mk_with(div, crate::test_languages::markdown(), html_elements_cfg());
     assert_eq!(div_fx.ed.join_blocks(22), Err(Error::NotEditable));
@@ -3754,8 +3749,8 @@ fn join_blocks_a_prefix_container_leaves_what_follows_b_where_it_is() {
 #[test]
 fn join_blocks_a_container_closed_by_tags_keeps_b_unless_b_is_all_that_is_in_it() {
     // HTML's `<blockquote>` and `<ul>` are spelled as tag pairs, not as a
-    // `container`, and a join that took B out of one with more after it
-    // deleted the opening tag and left the closer. Found by the gesture check.
+    // `container`. A join that takes B out of one with more after it must not
+    // delete the opening tag and leave the closer.
     let mut quote = mk("<p>a</p>\n<blockquote>\n<p>b</p>\n<p>c</p>\n</blockquote>\n", crate::test_languages::html());
     assert_eq!(quote.ed.join_blocks(25), Err(Error::NotEditable));
 
@@ -3766,9 +3761,9 @@ fn join_blocks_a_container_closed_by_tags_keeps_b_unless_b_is_all_that_is_in_it(
 #[test]
 fn join_blocks_the_rest_of_a_prefix_container_is_kept_apart_from_a_by_a_blank_line() {
     // B leaves a quote that goes on after it. The quote's blank line that
-    // separated B from the rest separates A from it now, and A is outside
-    // the quote — so it is written at A's level, or djot's paragraph runs on
-    // into the quote's lines. Found by the gesture check.
+    // separated B from the rest separates A from it now, and A is outside the
+    // quote — so it is written at A's level, or djot's paragraph runs on into
+    // the quote's lines.
     let mut dj = mk("alpha\n\n> quoted\n>\n> more\n", crate::test_languages::djot());
     dj.ed.join_blocks(9).unwrap();
     dj.expect("alpha\nquoted\n\n> more\n");
@@ -3779,7 +3774,7 @@ fn join_blocks_the_rest_of_a_prefix_container_is_kept_apart_from_a_by_a_blank_li
 #[test]
 fn join_blocks_html_joins_where_it_cannot_split() {
     // The gate's whole point. A blank line between two `<p>`s is not what
-    // separates them, so `splitBlock` refuses; a newline INSIDE a `<p>` is
+    // separates them, so `split_block` refuses; a newline INSIDE a `<p>` is
     // exactly the break a join needs, and the reparse gives back one paragraph.
     let mut fx = mk("<p>a</p>\n<p class=\"x\">b</p>\n", crate::test_languages::html());
     assert_eq!(fx.ed.split_block(4), Err(Error::UnsupportedFormat));
@@ -3861,7 +3856,7 @@ fn join_blocks_a_caret_in_a_table_is_noteditable_not_noblock() {
     header.expect(src);
 
     // And in the other format that has a grid, whose cells are spelled
-    // differently and answer the same. `passesThroughTable` sits behind this
+    // differently and answer the same. `passes_through_table` sits behind this
     // as a chain test rather than a position one, for a format whose cells
     // hold a `para`: none here does, so the position rule is what fires, and
     // the chain rule is the backstop that keeps the answer right if one ever
@@ -3876,8 +3871,8 @@ fn join_blocks_a_caret_in_a_table_is_noteditable_not_noblock() {
 #[test]
 fn join_blocks_a_setext_heading_b_is_noteditable_not_silently_unwritten() {
     // Its underline is how it is spelled at all, and dropping it is a rewrite
-    // of the half the caller didn't point at. `setBlock` normalises one to ATX,
-    // which makes this work — the same escape hatch `splitBlock` documents.
+    // of the half the caller didn't point at. `set_block` normalises one to ATX,
+    // which makes this work — the same escape hatch `split_block` documents.
     let src = "above\n\nTitle\n===\n";
     let mut fx = mk(src, crate::test_languages::markdown());
     assert_eq!(fx.ed.join_blocks(7), Err(Error::NotEditable));
@@ -3939,7 +3934,7 @@ fn join_blocks_the_split_s_inverse_round_tripped() {
 
 #[test]
 fn join_blocks_one_splice_so_one_undo() {
-    // The whole edit is a single `commitSplice` over `[A.ce, R_end)`, which is
+    // The whole edit is a single `commit_splice` over `[A.ce, R_end)`, which is
     // what makes it one entry in the undo stack rather than a delete and an
     // insert a caller would have to undo twice.
     let mut fx = mk("above\n\nbelow\n", crate::test_languages::markdown());
@@ -3982,7 +3977,7 @@ fn move_block_a_block_leaves_a_quote_and_its_prefixes_stay_behind() {
 #[test]
 fn move_block_a_block_entering_a_quote_takes_its_prefix_on_every_line() {
     // A fenced code block with a blank line inside: the blank is `>` and
-    // every other line `> `, which is the spelling `toggleBlockContainer`
+    // every other line `> `, which is the spelling `toggle_block_container`
     // writes for the same block.
     let mut fx = mk("```\nx\n\ny\n```\n\n> q\n", crate::test_languages::markdown());
     fx.ed.move_block(4, 17).unwrap();
@@ -4255,7 +4250,7 @@ fn togglecodeblock_inside_a_list_item_the_fence_sits_at_the_item_s_content_colum
     // A fence at column zero would pull the item's `- ` into the code body and
     // the document would lose the item. The marker stays on the opening fence's
     // line instead, and every other line takes the item's continuation — the
-    // same shape `toggleBlockContainer` writes when it wraps a list around a
+    // same shape `toggle_block_container` writes when it wraps a list around a
     // code block.
     for fmt in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         expect_code_round_trip(fmt, "- hello\n", 4, "- ```\n  hello\n  ```\n", Tag::ListItem, Some("hello\n"), 9);
@@ -4476,7 +4471,7 @@ fn code_fence_an_info_string_the_fence_can_t_carry_is_refused() {
 fn togglecodeblock_html_makes_a_listing_of_the_covered_text_and_a_paragraph_of_a_listing() {
     // No fence to measure — `<pre><code>` entity-escapes a body — so the
     // covered blocks' TEXT becomes a `code_block` node's payload and
-    // `renderBlock` prints it. Marks are dropped, which is what a listing
+    // `render_block` prints it. Marks are dropped, which is what a listing
     // means; the entity is decoded on the way in and re-spelled on the way
     // out.
     let mut fx = mk("<p>a &lt; <em>b</em></p>\n<p>c</p>\n<p>d</p>\n", crate::test_languages::html());
@@ -4589,7 +4584,7 @@ fn task_boxes_a_capital_x_is_a_checked_box_not_a_second_one_to_add() {
 #[test]
 fn task_boxes_an_item_inside_a_quote_is_found_past_the_quote_markers() {
     // The list marker doesn't start the line here, which is the whole reason
-    // `listMarkerAt` takes a starting offset.
+    // `list_marker_at` takes a starting offset.
     for fmt in [crate::test_languages::markdown(), crate::test_languages::djot()] {
         let mut fx = mk("> - [ ] a\n", fmt);
         fx.ed.set_task_checked(8, true).unwrap();
@@ -4612,7 +4607,7 @@ fn task_boxes_an_item_s_continuation_lines_are_untouched() {
 #[test]
 fn settaskchecked_a_plain_bullet_has_no_box_to_tick() {
     // Minting one here would make "set checked" silently convert the item;
-    // `toggleTaskItem` is how a caller asks for that.
+    // `toggle_task_item` is how a caller asks for that.
     let mut fx = mk("- a\n", crate::test_languages::markdown());
     assert_eq!(fx.ed.set_task_checked(2, true), Err(Error::NotEditable));
     assert_eq!(fx.ed.toggle_task_checked(2), Err(Error::NotEditable));
@@ -4721,7 +4716,7 @@ fn insertinlinemath_markdown_under_math_writes_at_the_caret() {
 
 #[test]
 fn insertinlinemath_the_formula_is_written_as_it_is_backslashes_and_all() {
-    // A math body is read literally, so `insertLiteral`'s escapes would be
+    // A math body is read literally, so `insert_literal`'s escapes would be
     // bytes of TeX: `\frac` must not become `\\frac`.
     let mut fx = mk_with("a  b\n", crate::test_languages::markdown(), math_cfg());
     fx.ed.insert_inline_math(2, b"\\frac{1}{2}").unwrap();
@@ -4871,11 +4866,11 @@ fn math_gestures_supports_follows_markdown_s_math_flag() {
 }
 
 // ── Capability ──────────────────────────────────────────────────────────────
-// `Editor.supports` reports, without a document, whether a gesture will refuse
+// `Editor::supports` reports, without a document, whether a gesture will refuse
 // on FORMAT. It is a second reading of the same `Syntax` fields the gestures
-// gate on, so the thing worth testing is not what it returns but that it cannot
-// drift from them — the same measured-not-asserted discipline
-// `diagnostics.zig`'s fidelity table uses, for the same reason: a hand-written
+// gate on, so the thing worth testing is not what it returns but that it
+// cannot drift from them — the same measured-not-asserted discipline
+// `diagnostics.rs`'s fidelity table uses, for the same reason: a hand-written
 // capability table is wrong the moment a gesture's gate moves.
 
 /// A minimal document each format actually parses. The gestures below are run
@@ -4966,18 +4961,17 @@ fn supports_matches_what_every_gesture_s_gate_actually_does() {
 #[test]
 fn supports_is_the_per_gesture_answer_authorable_cannot_give() {
     // HTML is the case that motivates the whole query: `authorable()` is true
-    // for it (see `format.zig`), yet a toolbar enabled on that predicate would
-    // show a heading button, a quote button and a code-block button that all
-    // fail. Per gesture, the answer is ragged — and this is what a caller needs.
+    // for it, yet a toolbar enabled on that predicate would show buttons that
+    // fail (a task box, a footnote, a table row). Per gesture, the answer is
+    // ragged — and this is what a caller needs.
     let html = format::syntax_for(crate::test_languages::html());
     assert!(html.authorable());
     assert!(supports(html, Gesture::ToggleInline(InlineKind::Strong)));
-    // The two that moved from refused to supported when the renderers landed:
-    // a heading through `renderBlock`, a literal through `renderText`.
+    // A heading goes through `render_block`, a literal through `render_text`.
     assert!(supports(html, Gesture::SetBlock));
     assert!(supports(html, Gesture::InsertLiteral));
-    // And the five that followed them through `renderBlock`, once the HTML
-    // block-elements proposal admitted every block the parser reads back.
+    // The containers, the code block, the link and the image, through
+    // `render_block`.
     assert!(supports(html, Gesture::ToggleBlockContainer(ContainerKind::BlockQuote)));
     assert!(supports(html, Gesture::ToggleBlockContainer(ContainerKind::OrderedList)));
     assert!(supports(html, Gesture::ToggleCodeBlock));
@@ -4987,11 +4981,10 @@ fn supports_is_the_per_gesture_answer_authorable_cannot_give() {
     // What has no native HTML spelling stays refused.
     assert!(!supports(html, Gesture::ToggleTaskItem));
     assert!(!supports(html, Gesture::InsertFootnote));
-    // The three that used to answer nothing at all, because they consulted no
-    // `Syntax` field: HTML has a table its parser reads and no table spelling to
-    // write one back with, no blank-line block separation, and no numbered list
-    // marker. A toolbar can gray all nine out now instead of offering an edit
-    // that destroyed the table it was aimed at.
+    // HTML has a table its parser reads and no table spelling to write one
+    // back with, no blank-line block separation, and no numbered list marker.
+    // A toolbar can gray all of these out instead of offering an edit that
+    // would destroy the table it is aimed at.
     assert!(!supports(html, Gesture::TableInsertRow));
     assert!(!supports(html, Gesture::TableSetAlignment));
     assert!(!supports(html, Gesture::SplitBlock));
@@ -5042,8 +5035,8 @@ fn supports_is_the_per_gesture_answer_authorable_cannot_give() {
 
     // And the two authorable formats differ from each other, which is the other
     // half of why one boolean can't serve: djot spells all eight inline marks,
-    // Markdown three. `==mark==` is emit-only there (`Delims.authorable`), so
-    // the query refuses it exactly as `toggleInline` does.
+    // Markdown three. `==mark==` is emit-only there (`Delims::authorable`), so
+    // the query refuses it exactly as `toggle_inline` does.
     assert!(supports(format::syntax_for(crate::test_languages::djot()), Gesture::ToggleInline(InlineKind::Mark)));
     assert!(!supports(format::syntax_for(crate::test_languages::markdown()), Gesture::ToggleInline(InlineKind::Mark)));
     assert!(supports(format::syntax_for(crate::test_languages::markdown()), Gesture::InsertLineBreak));

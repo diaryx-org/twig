@@ -1,5 +1,5 @@
 //! `TwigEditor` — the span-splice editor and its authoring gestures, plus the
-//! format capability queries. Port of the editor half of `src/c_abi.zig`.
+//! format capability queries.
 
 use std::ffi::c_int;
 use std::ptr::addr_of_mut;
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn twig_editor_document(ed: *mut TwigEditor, out_doc: *mut
 
 // ── locator-addressed tree ops ──────────────────────────────────────────────
 
-/// `applyEdit`: resolve `locator` against the current tree and run `op`.
+/// Resolve `locator` against the current tree and run `op`.
 unsafe fn apply_edit(
     ed: *mut TwigEditor,
     locator_ptr: *const u8,
@@ -267,7 +267,7 @@ pub unsafe extern "C" fn twig_editor_unwrap(ed: *mut TwigEditor, locator_ptr: *c
     unsafe { apply_edit(ed, locator_ptr, locator_len, std::ptr::null(), 0, |s, id, _| s.unwrap_node_by_id(id)) }
 }
 
-/// `applyMove`: both locators against the same tree.
+/// Both locators resolve against the same tree.
 unsafe fn apply_move(
     ed: *mut TwigEditor,
     locator_ptr: *const u8,
@@ -1054,9 +1054,9 @@ pub unsafe extern "C" fn twig_editor_toggle_line_block(
 
 // ── format capability ───────────────────────────────────────────────────────
 
-/// `gestureFromInt` + `gestureOf`: the gesture a `(gesture, kind)` pair
-/// names, `kind` read in that gesture's own space; `None` for a code naming
-/// nothing or a stray kind on a kindless gesture.
+/// The gesture a `(gesture, kind)` pair names, `kind` read in that gesture's
+/// own space; `None` for a code naming nothing or a stray kind on a kindless
+/// gesture.
 fn gesture_of(gesture: c_int, kind: c_int) -> Option<engine_editor::Gesture> {
     use engine_editor::Gesture as G;
     let kindless = |g: G| if kind != 0 { None } else { Some(g) };

@@ -1,7 +1,6 @@
 //! Tests over the extern fns, called as a C host calls them: raw pointers in,
-//! statuses and borrowed buffers out. Ports of the `test` blocks in
-//! `src/c_abi.zig` (the C header test, `bindings/c/test/header_test.c`, runs
-//! against the staticlib separately).
+//! statuses and borrowed buffers out. The C header test,
+//! `bindings/c/test/header_test.c`, runs against the staticlib separately.
 
 use std::ffi::{c_char, c_int, c_void, CStr};
 use std::ptr::{null, null_mut};

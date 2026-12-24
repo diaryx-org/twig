@@ -1,5 +1,5 @@
 //! Inline scanning: the full CommonMark inline grammar plus twig's inline
-//! extensions. Port of `src/languages/markdown/inline.zig`.
+//! extensions.
 //!
 //! ── Strategy ─────────────────────────────────────────────────────────────
 //! Mirrors the strategy of CommonMark's spec appendix ("A parsing strategy")
@@ -55,17 +55,16 @@ pub struct Segment {
 
 // ── bridges to the HTML module ──────────────────────────────────────────
 
-/// Parse `src` with the shared HTML parser (`languages/html`'s `parse`).
+/// Parse `src` with the shared HTML parser.
 pub(crate) fn html_parse(src: &[u8]) -> Document {
     twig_html::parse(src)
 }
 
-/// `languages/html/serializer.zig`'s `isVoidElement`.
 pub(crate) fn is_void_element(name: &[u8]) -> bool {
     twig_kit::html::is_void_element(name)
 }
 
-// ── Zig `std` helpers, byte-faithful ────────────────────────────────────
+// ── byte and UTF-8 helpers ──────────────────────────────────────────────
 
 pub(crate) fn trim<'s>(s: &'s [u8], chars: &[u8]) -> &'s [u8] {
     let mut a = 0;
@@ -112,12 +111,12 @@ pub(crate) fn index_of_scalar(hay: &[u8], start: usize, c: u8) -> Option<usize> 
     hay[start..].iter().position(|&x| x == c).map(|p| p + start)
 }
 
-/// `std.ascii.isWhitespace`: space, `\t`, `\n`, `\r`, VT, FF.
+/// Space, `\t`, `\n`, `\r`, VT, FF.
 pub(crate) fn is_ascii_ws(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C)
 }
 
-/// `std.unicode.utf8ByteSequenceLength`.
+/// The length of the sequence `b` leads; `None` for a byte that leads none.
 pub(crate) fn utf8_seq_len(b: u8) -> Option<usize> {
     match b {
         0x00..=0x7F => Some(1),
@@ -128,7 +127,8 @@ pub(crate) fn utf8_seq_len(b: u8) -> Option<usize> {
     }
 }
 
-/// `std.unicode.utf8Decode` (asserts ignored, as in a release build).
+/// The code point `bytes`, one whole sequence, encodes. The lead byte is taken
+/// at its word: [`utf8_seq_len`] has read it.
 pub(crate) fn utf8_decode(bytes: &[u8]) -> Option<u32> {
     let cont = |b: u8| b & 0xC0 == 0x80;
     match bytes.len() {
@@ -179,7 +179,7 @@ pub(crate) fn utf8_decode(bytes: &[u8]) -> Option<u32> {
     }
 }
 
-/// `std.unicode.utf8Encode`; `None` for a surrogate or out-of-range value.
+/// Append `cp` to `out`; `false` for a surrogate or out-of-range value.
 pub(crate) fn utf8_encode(cp: u32, out: &mut Vec<u8>) -> bool {
     if cp < 0x80 {
         out.push(cp as u8);
@@ -222,7 +222,7 @@ pub fn parse_inline(
     run_scan(&mut sc, text)
 }
 
-/// A reusable inline `Scanner` (Zig's `initScanner`).
+/// A reusable inline `Scanner`.
 pub fn init_scanner<'a>(b: &'a mut Builder, link_refs: &'a LinkRefs, options: ParseOptions) -> Scanner<'a> {
     Scanner::new(b, link_refs, options)
 }

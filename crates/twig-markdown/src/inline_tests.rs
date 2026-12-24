@@ -1,6 +1,5 @@
-//! `inline.zig`'s unit tests, ported. The scanner runs over a bare `text`
-//! (no block parse, no compaction) with the nodes hung under a `para`, as the
-//! Zig helpers do.
+//! The inline scanner's tests. It runs over a bare `text` (no block parse, no
+//! compaction) with the nodes hung under a `para`.
 
 use super::*;
 use crate::ast::{Cell, Kind, NodeId, TextLeafKind};
@@ -19,14 +18,13 @@ fn run(text: &[u8], options: ParseOptions, mapped: bool) -> Document {
     b.finish_document(text, root)
 }
 
-/// `parseAndFinish` / `parseAndFinishWithOptions(Doc)`.
 fn p(text: &str) -> Document {
     run(text.as_bytes(), opts(), false)
 }
 fn po(text: &str, o: ParseOptions) -> Document {
     run(text.as_bytes(), o, false)
 }
-/// `parseAndFinishMappedDoc`.
+/// With a segment mapping the whole buffer to the source.
 fn pm(text: &str, o: ParseOptions) -> Document {
     run(text.as_bytes(), o, true)
 }

@@ -1,7 +1,6 @@
 //! Selectors — a friendly, content-based way to address AST nodes, so callers
 //! (and `twig query`/`twig edit`) don't have to speak in raw child indices. A
-//! CSS-lite language: a *kind name* plus optional predicates. Port of
-//! `src/ast/select.zig`.
+//! CSS-lite language: a *kind name* plus optional predicates.
 //!
 //! ── Grammar ──────────────────────────────────────────────────────────────
 //!   selector  := step (combinator step)*
@@ -206,8 +205,8 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// Zig's `std.fmt.parseInt(usize, s, 10)`: an optional sign (`-` only for a
-/// zero), then digits with underscores allowed between them, no overflow.
+/// A decimal integer: an optional sign (`-` only for a zero), then digits with
+/// underscores allowed between them, no overflow.
 fn parse_usize(s: &[u8]) -> Option<usize> {
     let (neg, body) = match s.first() {
         Some(b'+') => (false, &s[1..]),

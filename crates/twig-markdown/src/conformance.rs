@@ -1,8 +1,7 @@
 //! Acceptance test: runs `parse` + the shared HTML printer against the
 //! vendored CommonMark spec test suite
 //! (`testdata/commonmark-spec-0.31.2.json`) and reports a pass/total tally,
-//! broken down by spec section. Port of
-//! `src/languages/markdown/conformance.zig`.
+//! broken down by spec section.
 //!
 //! This suite passes in FULL — all 652 examples of CommonMark 0.31.2 — so it
 //! asserts zero failures. Failures are cheaply bucketed into three categories
@@ -19,7 +18,7 @@ use twig_kit::html::{serialize_alloc_opts, COMMONMARK_RENDER_OPTIONS};
 use crate::{parse, ParseOptions};
 
 /// Ratchet floor: the FULL suite, 652/652 of CommonMark 0.31.2. Keep this at
-/// 652 — a drop means a real regression in a construct that used to parse.
+/// 652 — a drop means a real regression in a construct twig parses.
 pub const BASELINE: usize = 652;
 
 pub(super) struct SpecExample {

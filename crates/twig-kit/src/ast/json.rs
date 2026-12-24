@@ -1,7 +1,7 @@
-//! A stable, inspectable JSON encoding of the shared AST (`twig convert -o
-//! ast`). Every node becomes an object with its `kind`, `span`, optional
-//! `content_span`/`marker_span`, its payload fields, and `attrs`/`children`
-//! when non-empty. Mirrors `ast/json.zig` byte for byte.
+//! A stable, inspectable JSON encoding of the shared AST
+//! (`twig convert -o ast`). Every node becomes an object with its `kind`,
+//! `span`, optional `content_span`/`marker_span`, its payload fields, and
+//! `attrs`/`children` when non-empty.
 
 use crate::ast::{
     Alignment, Cell, Container, Form, Kind, KindRef, Link, ListNumbering, NodeId, SmartPunctuationKind, Tag,
