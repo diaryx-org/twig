@@ -13,7 +13,8 @@
 //! row it is through and which features are on ([`Call`]).
 //!
 //! Registration runs the load check over the language before it exists, and
-//! after that the returned [`Format`] works everywhere a compiled one does.
+//! after that the returned [`Format`](crate::Format) works everywhere a compiled
+//! one does.
 //!
 //! [`Server`] and [`serve`] are the other end: the same language answering
 //! the helper wire, which is how a Rust program becomes a helper the `twig`
@@ -70,7 +71,8 @@ pub struct Feature {
     pub syntax: Option<String>,
 }
 
-/// A named list of features, registered as a [`Format`] of its own.
+/// A named list of features, registered as a [`Format`](crate::Format) of
+/// its own.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Set {
     pub name: String,
@@ -342,8 +344,8 @@ fn runtime_language<L: TableLanguage>(language: Arc<L>, write: bool) -> runtime:
     }
 }
 
-/// Register `language` and return the [`Format`] of its own row in this
-/// process; each of its sets is a format too, found with
+/// Register `language` and return the [`Format`](crate::Format) of its own row
+/// in this process; each of its sets is a format too, found with
 /// `format::parse_format_name`. On refusal nothing is registered and the
 /// language is dropped.
 pub fn register_table<L: TableLanguage>(language: L) -> Result<crate::api::Format, RegisterError> {

@@ -63,17 +63,10 @@ pub(crate) use twig_kit::{ast, document, parse_diagnostic, span};
 /// Source bytes -> twig's shared `Ast` (first vertical slice).
 pub mod parser;
 
-/// The docutils pseudo-XML doctree codec: `decode` a `document.pformat()`
-/// dump into twig's `Ast`, `encode` it back.
 pub mod doctree;
 
-/// The vendored docutils corpus runner and its ratchets.
 pub mod conformance;
 
-/// rST parse diagnostics — twig's own typed records, collected in a `Report`
-/// sidecar rather than built into the tree.
 pub mod diagnostic;
 
-/// The docutils `<system_message>` projection: docutils' exact wording and the
-/// doctree node it lives in.
 pub mod system_message;

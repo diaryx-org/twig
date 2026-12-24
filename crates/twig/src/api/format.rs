@@ -47,7 +47,7 @@ impl InlineKind {
 pub enum BlockKind {
     Paragraph,
     /// A heading of the given level (1–6; out of range is
-    /// [`Error::InvalidArgument`]).
+    /// [`Error::InvalidArgument`](crate::Error::InvalidArgument)).
     Heading(u32),
 }
 

@@ -70,7 +70,7 @@ impl Spelling for AttrSpelling {
 
 /// TRANSITIONAL: a `&str`-field copy of `crate::syntax::AttrSpelling`, public
 /// only so that callers of it still compile. New code passes
-/// `&syntax_table.attr_spelling` to [`write`] directly.
+/// `&syntax_table.attr_spelling` to [`write()`] directly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct AttrSpelling {
     /// Opens and closes the whole block (`{`/`}`), both empty for field lines.

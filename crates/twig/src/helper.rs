@@ -1,5 +1,5 @@
 //! The helper runner: a language served by another process, registered as a
-//! [`Format`] this process can parse and write with.
+//! [`Format`](crate::Format) this process can parse and write with.
 //!
 //! A helper is any executable that speaks the helper wire on its stdin and
 //! stdout — newline-delimited JSON, one request line to one response line:

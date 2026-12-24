@@ -39,6 +39,28 @@ jobs:
       - name: Test twig-doc without fig
         run: cargo test -p twig-doc --release --no-default-features
 
+  # Every link in a doc comment resolves, private items' included. Two
+  # commands, because twig-capi's lib is named `twig` as twig-doc's is and
+  # rustdoc writes one directory for each name.
+  docs:
+    name: Doc links
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D rustdoc::broken_intra_doc_links -A rustdoc::private_intra_doc_links
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Doc links
+        run: |
+          cargo doc --workspace --exclude twig-capi --no-deps --document-private-items
+          cargo doc -p twig-capi --no-deps --document-private-items
+
   # The CLI also ships as a wasm32-wasip1 download (homebrew.yml), so keep it
   # building for that target.
   cli-wasi:

@@ -6,7 +6,7 @@
 //! - [`ast`] — the shared node vocabulary and the tree-level operations
 //!   (selectors, the splicer, the editor).
 //! - [`document`] — a tree plus the source and byte positions tying them.
-//! - [`format`] — the registry tying formats to their parsers and printers.
+//! - [`mod@format`] — the registry tying formats to their parsers and printers.
 //!   It starts empty: a program registers the language crates it uses
 //!   (`twig-markdown`, `twig-djot`, …).
 
