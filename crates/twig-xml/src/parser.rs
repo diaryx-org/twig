@@ -746,7 +746,7 @@ mod tests {
     }
 
     #[test]
-    fn parse_int_matches_zig() {
+    fn parse_int_semantics() {
         assert_eq!(parse_int_u21(b"41", 16), Some(0x41));
         assert_eq!(parse_int_u21(b"+65", 10), Some(65));
         assert_eq!(parse_int_u21(b"-0", 10), Some(0));

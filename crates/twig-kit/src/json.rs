@@ -993,7 +993,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pretty_matches_zig_shape() {
+    fn pretty_shape() {
         let mut out = Vec::new();
         let mut w = Stringify::pretty(&mut out);
         w.begin_object();

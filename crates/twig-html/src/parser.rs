@@ -79,7 +79,7 @@ fn trim<'t>(s: &'t [u8], set: &[u8]) -> &'t [u8] {
 /// An unsigned integer in `base`, at most `max`: an optional `+`/`-` sign, `_`
 /// digit separators (not first or last), and a negative value only when it is
 /// zero.
-pub(crate) fn zig_parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
+pub(crate) fn parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
     let (neg, digits) = match buf.first()? {
         b'+' => (false, &buf[1..]),
         b'-' => (true, &buf[1..]),
@@ -165,7 +165,7 @@ fn cell_alignment(attrs: &[KeyVal]) -> Alignment {
 /// 1, and 1 for anything that isn't a positive integer.
 fn cell_extent(attrs: &[KeyVal], key: &[u8]) -> u32 {
     let Some(value) = attr_value(attrs, key) else { return 1 };
-    match zig_parse_uint(trim(value, b" \t\r\n"), 10, u32::MAX as u64) {
+    match parse_uint(trim(value, b" \t\r\n"), 10, u32::MAX as u64) {
         Some(0) | None => 1,
         Some(n) => n as u32,
     }
@@ -195,9 +195,9 @@ fn language_from_class(class: &[u8]) -> Option<&[u8]> {
 fn append_entity(out: &mut Vec<u8>, body: &[u8]) -> bool {
     if body.len() > 1 && body[0] == b'#' {
         let cp = if body.len() > 2 && (body[1] == b'x' || body[1] == b'X') {
-            zig_parse_uint(&body[2..], 16, 0x1F_FFFF)
+            parse_uint(&body[2..], 16, 0x1F_FFFF)
         } else {
-            zig_parse_uint(&body[1..], 10, 0x1F_FFFF)
+            parse_uint(&body[1..], 10, 0x1F_FFFF)
         };
         let Some(cp) = cp else { return false };
         let Some(ch) = char::from_u32(cp as u32) else { return false };
@@ -526,7 +526,7 @@ impl<'s> Parser<'s> {
             b"ol" => {
                 self.drop_formatting_whitespace(children);
                 let start = attr_value(attrs, b"start")
-                    .and_then(|v| zig_parse_uint(v, 10, u32::MAX as u64))
+                    .and_then(|v| parse_uint(v, 10, u32::MAX as u64))
                     .map(|n| n as u32);
                 return Kind::OrderedList { numbering: ListNumbering::Decimal, tight: self.list_is_tight(children), start };
             }
@@ -1230,15 +1230,15 @@ mod tests {
     }
 
     #[test]
-    fn zig_parse_uint_matches_std_fmt() {
-        assert_eq!(zig_parse_uint(b"+10", 10, u32::MAX as u64), Some(10));
-        assert_eq!(zig_parse_uint(b"-0", 10, u32::MAX as u64), Some(0));
-        assert_eq!(zig_parse_uint(b"-1", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"1_000", 10, u32::MAX as u64), Some(1000));
-        assert_eq!(zig_parse_uint(b"_1", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"4294967296", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"1F642", 16, 0x1F_FFFF), Some(0x1F642));
-        assert_eq!(zig_parse_uint(b"", 10, 10), None);
-        assert_eq!(zig_parse_uint(b"+", 10, 10), None);
+    fn parse_uint_semantics() {
+        assert_eq!(parse_uint(b"+10", 10, u32::MAX as u64), Some(10));
+        assert_eq!(parse_uint(b"-0", 10, u32::MAX as u64), Some(0));
+        assert_eq!(parse_uint(b"-1", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"1_000", 10, u32::MAX as u64), Some(1000));
+        assert_eq!(parse_uint(b"_1", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"4294967296", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"1F642", 16, 0x1F_FFFF), Some(0x1F642));
+        assert_eq!(parse_uint(b"", 10, 10), None);
+        assert_eq!(parse_uint(b"+", 10, 10), None);
     }
 }

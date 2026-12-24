@@ -19,7 +19,6 @@ twig-markdown = { path = "crates/twig-markdown", version = "7.1.0", default-feat
 twig-html = { path = "crates/twig-html", version = "7.1.0", default-features = false }
 twig-xml = { path = "crates/twig-xml", version = "7.1.0", default-features = false }
 twig-asciidoc = { path = "crates/twig-asciidoc", version = "7.1.0", default-features = false }
-twig-rst = { path = "crates/twig-rst", version = "7.1.0", default-features = false }
 
 [profile.release]
 debug = 1

@@ -328,7 +328,7 @@ impl<'d> Renderer<'d> {
             if kv.key.len() < 2 || kv.key[0] != b'$' {
                 continue;
             }
-            let Some(n) = super::parser::zig_parse_uint(&kv.key[1..], 10, u64::MAX) else { continue };
+            let Some(n) = super::parser::parse_uint(&kv.key[1..], 10, u64::MAX) else { continue };
             let n = n as usize;
             if n < 2 {
                 continue;

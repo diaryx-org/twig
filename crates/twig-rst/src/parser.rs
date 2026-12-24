@@ -1328,7 +1328,7 @@ fn resolve_sequence(text: &[u8], expected: Option<Sequence>) -> Option<Sequence>
 fn ordinal_of(text: &[u8], sequence: Sequence) -> Option<u32> {
     match sequence {
         Sequence::Auto => Some(1),
-        Sequence::Arabic => super::doctree::parse_u32_zig(text),
+        Sequence::Arabic => super::doctree::parse_u32(text),
         Sequence::Loweralpha => Some((text[0] - b'a' + 1) as u32),
         Sequence::Upperalpha => Some((text[0] - b'A' + 1) as u32),
         Sequence::Lowerroman | Sequence::Upperroman => from_roman(text),

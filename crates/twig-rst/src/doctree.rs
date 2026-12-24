@@ -475,7 +475,7 @@ fn decode_numbering(attrs: &[KeyVal]) -> Option<ListNumbering> {
 
 /// A `u32`: an optional `+`, decimal digits (underscores allowed between
 /// digits), no overflow.
-fn parse_u32(raw: &[u8]) -> Option<u32> {
+pub(crate) fn parse_u32(raw: &[u8]) -> Option<u32> {
     let (negative, digits) = match raw.first() {
         Some(b'+') => (false, &raw[1..]),
         Some(b'-') => (true, &raw[1..]),
@@ -505,10 +505,6 @@ fn parse_u32(raw: &[u8]) -> Option<u32> {
         return None;
     }
     Some(n)
-}
-
-pub(crate) fn parse_u32_zig(raw: &[u8]) -> Option<u32> {
-    parse_u32(raw)
 }
 
 /// `start` is written only when not 1; absent (or non-numeric) means `None`.

@@ -127,7 +127,7 @@ pub(crate) fn tokenize<'a>(s: &'a [u8], delims: &'a [u8]) -> impl Iterator<Item 
 
 /// An unsigned integer in `base`, at most `max`: a leading `+`/`-`, `_` digit
 /// separators (not at either end), and a negative number only when it is zero.
-pub(crate) fn zig_parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
+pub(crate) fn parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
     if buf.is_empty() {
         return None;
     }
@@ -176,11 +176,11 @@ pub(crate) fn zig_parse_uint(buf: &[u8], base: u32, max: u64) -> Option<u64> {
 }
 
 fn parse_u32(s: &[u8]) -> Option<u32> {
-    zig_parse_uint(s, 10, u32::MAX as u64).map(|v| v as u32)
+    parse_uint(s, 10, u32::MAX as u64).map(|v| v as u32)
 }
 
 fn parse_usize(s: &[u8]) -> Option<usize> {
-    zig_parse_uint(s, 10, u64::MAX).map(|v| v as usize)
+    parse_uint(s, 10, u64::MAX).map(|v| v as usize)
 }
 
 fn kv(key: &[u8], value: &[u8]) -> KeyVal {
@@ -4032,9 +4032,9 @@ pub fn decode_charref(r: &[u8]) -> Option<Vec<u8>> {
     if body[0] == b'#' {
         let max = (1u64 << 21) - 1;
         let num = if body.len() > 1 && (body[1] == b'x' || body[1] == b'X') {
-            zig_parse_uint(&body[2..], 16, max)?
+            parse_uint(&body[2..], 16, max)?
         } else {
-            zig_parse_uint(&body[1..], 10, max)?
+            parse_uint(&body[1..], 10, max)?
         } as u32;
         let cp = if num == 0 { 0xfffd } else { num };
         // No surrogate halves, nothing past U+10FFFF.
@@ -4788,15 +4788,15 @@ mod tests {
     }
 
     #[test]
-    fn zig_parse_int_semantics() {
-        assert_eq!(zig_parse_uint(b"+10", 10, u32::MAX as u64), Some(10));
-        assert_eq!(zig_parse_uint(b"-0", 10, u32::MAX as u64), Some(0));
-        assert_eq!(zig_parse_uint(b"-5", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"1_0", 10, u32::MAX as u64), Some(10));
-        assert_eq!(zig_parse_uint(b"_10", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"+", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"4294967296", 10, u32::MAX as u64), None);
-        assert_eq!(zig_parse_uint(b"fF", 16, 0x1f_ffff), Some(255));
+    fn parse_uint_semantics() {
+        assert_eq!(parse_uint(b"+10", 10, u32::MAX as u64), Some(10));
+        assert_eq!(parse_uint(b"-0", 10, u32::MAX as u64), Some(0));
+        assert_eq!(parse_uint(b"-5", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"1_0", 10, u32::MAX as u64), Some(10));
+        assert_eq!(parse_uint(b"_10", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"+", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"4294967296", 10, u32::MAX as u64), None);
+        assert_eq!(parse_uint(b"fF", 16, 0x1f_ffff), Some(255));
     }
 }

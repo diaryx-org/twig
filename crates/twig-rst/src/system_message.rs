@@ -3,7 +3,7 @@
 //!
 //! `diagnostic` holds twig's record of a parse problem. This file holds the
 //! facts about docutils rather than about the error: its exact message
-//! wording ([`write`]) and the doctree node a message becomes ([`subtree`]).
+//! wording ([`write()`]) and the doctree node a message becomes ([`subtree`]).
 //!
 //! [`recognize`] goes the other way — docutils' wording back into a
 //! `(Code, Args)` pair — so the corpus can assert `write(recognize(m)) == m`
@@ -15,6 +15,7 @@
 
 use crate::ast::{Attrs, Builder, KeyVal, Kind, NodeId};
 
+use super::doctree::parse_u32;
 use super::diagnostic::{Args, BlockConstruct, Code, InlineConstruct, Severity, TableDefect};
 
 // ── docutils' wording ──────────────────────────────────────────────────────
@@ -241,10 +242,6 @@ fn between<'a>(text: &'a [u8], prefix: &[u8], suffix: &[u8]) -> Option<&'a [u8]>
         return None;
     }
     Some(&text[prefix.len()..text.len() - suffix.len()])
-}
-
-fn parse_u32(raw: &[u8]) -> Option<u32> {
-    super::doctree::parse_u32_zig(raw)
 }
 
 /// Parse docutils' wording back into a code and its arguments. `None` means
