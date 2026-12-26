@@ -1782,6 +1782,40 @@ mod tests {
         assert_eq!(doc.content_span(id).unwrap().of(src), b"code");
     }
 
+    /// A code span or formula nothing closes runs to the end of its
+    /// paragraph, and so does its content: there is no fence to leave out.
+    #[test]
+    fn content_span_of_an_unclosed_verbatim_runs_to_the_spans_end() {
+        for (src, span, content) in [
+            ("a `bc\n", "`bc", "bc"),
+            ("a `bc", "`bc", "bc"),
+            // The last character is two bytes: the content does not end in it.
+            ("`caf\u{e9}\n", "`caf\u{e9}", "caf\u{e9}"),
+            ("`\u{e9}\n", "`\u{e9}", "\u{e9}"),
+            ("$`x\n", "$`x", "x"),
+            ("$$`x+\u{e9}\n", "$$`x+\u{e9}", "x+\u{e9}"),
+            // A run of backticks that is not the fence is content.
+            ("``a`\n", "``a`", "a`"),
+            ("`a``\n", "`a``", "a``"),
+            ("`a\nb\n", "`a\nb", "a\nb"),
+            ("> `a\n> b\n", "`a\n> b", "a\n> b"),
+        ] {
+            let doc = parse(src.as_bytes());
+            let id = (0..doc.ast.nodes.len() as NodeId)
+                .find(|&id| matches!(doc.ast.kind(id), Kind::TextLeaf { .. }))
+                .expect("a code span or a formula");
+            assert_eq!(s(&doc, id), span.as_bytes(), "{src:?}");
+            assert_eq!(doc.content_span(id).unwrap().of(src.as_bytes()), content.as_bytes(), "{src:?}");
+        }
+        // Only a fence: there is no content.
+        let doc = parse(b"a `\n");
+        let id = (0..doc.ast.nodes.len() as NodeId)
+            .find(|&id| doc.ast.kind(id).is_text_leaf(TextLeafKind::Verbatim))
+            .unwrap();
+        assert_eq!(s(&doc, id), b"`");
+        assert_eq!(doc.content_span(id), None);
+    }
+
     #[test]
     fn content_span_verbatim_raw_interior_differs() {
         let src = b"`` `x` ``\n";

@@ -430,7 +430,10 @@ impl<'s> InlineParser<'s> {
         }
         if !self.matches.is_empty() && self.verbatim > 0 {
             let last = *self.matches.last().unwrap();
-            self.add_match(last.end as usize, last.end as usize, self.verbatim_type.close_annot());
+            // The close covers no bytes, so it starts after the last one it
+            // follows: its start is where the content ends, its end where
+            // the span does.
+            self.add_match(last.end as usize + 1, last.end as usize, self.verbatim_type.close_annot());
         }
         &self.matches
     }
