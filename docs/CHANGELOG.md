@@ -90,6 +90,28 @@ _No commits since the last tag._
 
 <!-- git-cliff:end -->
 
+## 7.1.1
+
+### Fixed
+
+- **nix** — drop the hash for a git fig the lock no longer has ([`0c756f7`](https://github.com/diaryx-org/twig/commit/0c756f79807eaeffce4b17e48180fbed2bf2754e))
+- **djot** — an unclosed code span's content runs to the span's end ([`0bb7c2e`](https://github.com/diaryx-org/twig/commit/0bb7c2ea7e5dd8b6cbe59ae827c6f6852a6f80ad))
+- **ci** — the proofs' Verus is fetched on ARM Linux and patched on Nix ([`1b4c737`](https://github.com/diaryx-org/twig/commit/1b4c737e941b80834009c0caff3bf8f23412e59f))
+
+### Changed
+
+- private integer parsers named for what they do, and an unused workspace dependency dropped ([`ae0b3df`](https://github.com/diaryx-org/twig/commit/ae0b3dfce4f1567fd76b06dfa33dea37f07d926d))
+- **ops** — the ops algebra is proved with Verus ([`25a1946`](https://github.com/diaryx-org/twig/commit/25a1946756f9137a0beb97e53f89b6872395c8c6))
+
+### Behavioural changes
+
+- The `content_span` of a Djot `verbatim`, `inline_math`
+  or `display_math` that nothing closes now ends where its span ends.
+  "a `bc" reported `3..4` for the content and now reports `3..5`. Where the
+  last character is several bytes the old end lay inside it. `span`, the
+  text, and a closed span's `content_span` are unchanged.
+
+
 ## 7.1.0
 
 ### Added
