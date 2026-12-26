@@ -89,6 +89,25 @@ to `bindings/c/include/twig.h` is checked as C:
     cc -std=c99 -Wall -I bindings/c/include bindings/c/test/header_test.c \
        target/release/libtwig.a -lpthread -ldl -lm -o header_test && ./header_test
 
+## Proofs
+
+`crates/twig/src/ast/ops/algebra.rs` holds what ops mean and the functions
+that apply, canonicalize, invert and compose them. They are proved with
+[Verus](https://github.com/verus-lang/verus): each carries its specification
+in a `verus_spec` attribute, and the model and the laws are in
+`algebra_proof.rs` beside it, all behind a cfg an ordinary build never sets.
+`scripts/proofs.sh` (`ship ci proofs`) checks them in seconds.
+
+A change to that file has to verify. Change a specification only when what the
+function promises has changed; a proof that no longer goes through is usually
+the code. No `assume`, `admit` or `external_body`: the script refuses them.
+
+A `forall` whose conclusion is `fits(…) && run(…) == …` needs a trigger for
+each half. Verus proves the halves apart, and the `fits` half does not mention
+`run`.
+
+## Span changes
+
 Span changes are the ones worth being careful with, and the way to check one is
 to **slice the source with the resulting span and assert on the bytes** —
 `assert_eq!(&src[sp.start..sp.end], "> a\n>\n> ")`. A span bug is usually

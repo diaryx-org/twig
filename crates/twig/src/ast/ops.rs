@@ -17,202 +17,28 @@
 //! no two ops of a kind side by side, and an insert before a delete at one
 //! place.
 
+//!
+//! What ops mean, and the functions that apply, invert and compose them, are
+//! in `ops/algebra.rs`, where they are proved to agree.
+
 use crate::ast::splicer::Change;
 use crate::span::Span;
 
-/// One step of an edit, read against the source from its start.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Op {
-    /// Keep the next `n` bytes.
-    Retain(usize),
-    /// Write these bytes here.
-    Insert(Vec<u8>),
-    /// Remove the next `n` bytes.
-    Delete(usize),
-}
+mod algebra;
 
-/// How many bytes of the source `ops` read: their retains and deletes. Held
-/// at `usize::MAX` rather than wrapping, since no source is that long.
-pub fn input_len(ops: &[Op]) -> usize {
-    ops.iter().fold(0, |sum, op| match op {
-        Op::Retain(n) | Op::Delete(n) => sum.saturating_add(*n),
-        Op::Insert(_) => sum,
-    })
-}
+pub use algebra::{Op, apply, compose, input_len, invert};
 
 /// `ops` in their one spelling. Between two retains, every insert is written
 /// first, as one, and every delete after it, as one. A run that would pass
 /// `usize::MAX` is held there: it reads past any source either way.
 pub fn canonical(ops: impl IntoIterator<Item = Op>) -> Vec<Op> {
-    let mut out = Vec::new();
-    let mut retain = 0usize;
-    let mut insert: Vec<u8> = Vec::new();
-    let mut delete = 0usize;
-    for op in ops {
-        match op {
-            Op::Retain(0) | Op::Delete(0) => {}
-            Op::Insert(t) if t.is_empty() => {}
-            Op::Retain(n) => {
-                flush_run(&mut out, &mut insert, &mut delete);
-                retain = retain.saturating_add(n);
-            }
-            Op::Insert(t) => {
-                flush_retain(&mut out, &mut retain);
-                insert.extend_from_slice(&t);
-            }
-            Op::Delete(n) => {
-                flush_retain(&mut out, &mut retain);
-                delete = delete.saturating_add(n);
-            }
-        }
-    }
-    flush_run(&mut out, &mut insert, &mut delete);
-    out
-}
-
-fn flush_retain(out: &mut Vec<Op>, retain: &mut usize) {
-    if *retain > 0 {
-        out.push(Op::Retain(std::mem::take(retain)));
-    }
-}
-
-fn flush_run(out: &mut Vec<Op>, insert: &mut Vec<u8>, delete: &mut usize) {
-    if !insert.is_empty() {
-        out.push(Op::Insert(std::mem::take(insert)));
-    }
-    if *delete > 0 {
-        out.push(Op::Delete(std::mem::take(delete)));
-    }
+    algebra::canonical(&ops.into_iter().collect::<Vec<_>>())
 }
 
 /// The ops that replace `[span.start, span.end)` with `text`, as asked: the
 /// whole span deleted and the whole of `text` inserted.
 pub fn splice(span: Span, text: &[u8]) -> Vec<Op> {
-    canonical([Op::Retain(span.start), Op::Insert(text.to_vec()), Op::Delete(span.len())])
-}
-
-/// `source` with `ops` applied, or `None` when they read past its end.
-pub fn apply(source: &[u8], ops: &[Op]) -> Option<Vec<u8>> {
-    if input_len(ops) > source.len() {
-        return None;
-    }
-    let mut out = Vec::with_capacity(source.len());
-    let mut at = 0;
-    for op in ops {
-        match op {
-            Op::Retain(n) => {
-                out.extend_from_slice(&source[at..at + n]);
-                at += n;
-            }
-            Op::Insert(t) => out.extend_from_slice(t),
-            Op::Delete(n) => at += n,
-        }
-    }
-    out.extend_from_slice(&source[at..]);
-    Some(out)
-}
-
-/// The ops that undo `ops`: read against the text `ops` made from `source`,
-/// they give `source` back. A delete becomes an insert of the bytes it took,
-/// so `source` must be the text `ops` were applied to.
-pub fn invert(source: &[u8], ops: &[Op]) -> Vec<Op> {
-    let mut out = Vec::with_capacity(ops.len());
-    let mut at = 0;
-    for op in ops {
-        match op {
-            Op::Retain(n) => {
-                out.push(Op::Retain(*n));
-                at += n;
-            }
-            Op::Insert(t) => out.push(Op::Delete(t.len())),
-            Op::Delete(n) => {
-                out.push(Op::Insert(source[at..at + n].to_vec()));
-                at += n;
-            }
-        }
-    }
-    canonical(out)
-}
-
-/// The one list of ops that does `first` and then `then`, where `then` reads
-/// the text `first` made.
-pub fn compose(first: &[Op], then: &[Op]) -> Vec<Op> {
-    let mut a = Cursor::new(first);
-    let mut b = Cursor::new(then);
-    let mut out = Vec::new();
-    loop {
-        // What `first` deleted never reaches `then`; what `then` inserts
-        // reads nothing of `first`.
-        if let Some(Op::Delete(n)) = a.peek() {
-            out.push(Op::Delete(n));
-            a.take(n);
-            continue;
-        }
-        if let Some(Op::Insert(t)) = b.peek() {
-            b.take(t.len());
-            out.push(Op::Insert(t));
-            continue;
-        }
-        // Past their ends both keep what is left, so once both are spent
-        // the rest is a retain, which is left out.
-        let (x, y) = match (a.peek(), b.peek()) {
-            (None, None) => break,
-            (x, y) => (x.unwrap_or(Op::Retain(usize::MAX)), y.unwrap_or(Op::Retain(usize::MAX))),
-        };
-        let n = op_len(&x).min(op_len(&y));
-        match (x, y) {
-            (Op::Retain(_), Op::Retain(_)) => out.push(Op::Retain(n)),
-            (Op::Retain(_), Op::Delete(_)) => out.push(Op::Delete(n)),
-            (Op::Insert(t), Op::Retain(_)) => out.push(Op::Insert(t[..n].to_vec())),
-            // `then` deletes what `first` inserted: neither reaches the result.
-            (Op::Insert(_), Op::Delete(_)) => {}
-            _ => unreachable!("deletes of `first` and inserts of `then` are taken above"),
-        }
-        a.take(n);
-        b.take(n);
-    }
-    canonical(out)
-}
-
-fn op_len(op: &Op) -> usize {
-    match op {
-        Op::Retain(n) | Op::Delete(n) => *n,
-        Op::Insert(t) => t.len(),
-    }
-}
-
-/// A walk over a list of ops that can take part of one.
-struct Cursor<'a> {
-    ops: &'a [Op],
-    /// How much of `ops[0]` is already taken.
-    used: usize,
-}
-
-impl<'a> Cursor<'a> {
-    fn new(ops: &'a [Op]) -> Cursor<'a> {
-        Cursor { ops, used: 0 }
-    }
-
-    /// What is left of the current op, or `None` past the end.
-    fn peek(&self) -> Option<Op> {
-        let op = self.ops.first()?;
-        Some(match op {
-            Op::Retain(n) => Op::Retain(n - self.used),
-            Op::Delete(n) => Op::Delete(n - self.used),
-            Op::Insert(t) => Op::Insert(t[self.used..].to_vec()),
-        })
-    }
-
-    /// Take `n` of the current op, moving on when it is spent. Past the end
-    /// it does nothing.
-    fn take(&mut self, n: usize) {
-        let Some(op) = self.ops.first() else { return };
-        self.used += n;
-        if self.used >= op_len(op) {
-            self.ops = &self.ops[1..];
-            self.used = 0;
-        }
-    }
+    algebra::replace(span.start, span.len(), text)
 }
 
 /// The span `ops` change, as a [`Change`]: `old` from the first byte they

@@ -71,6 +71,12 @@ cargo test --workspace --release
 cargo test -p twig-doc --release --no-default-features
 '''
 > *
+> > # Verus over the ops algebra: apply, canonical, invert and compose do
+> > # what they are specified to, for every input.
+> > id = proofs
+> > name = Proofs
+> > run = scripts/proofs.sh
+> *
 > > # Every link in a doc comment resolves, private items' included. Two
 > > # commands, because twig-capi's lib is named `twig` as twig-doc's is and
 > > # rustdoc writes one directory for each name.
