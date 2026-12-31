@@ -74,7 +74,7 @@ refers to are:
   never reformats what it didn't edit. (See `ast/splicer.rs`.)
 - **Modest, clean CLI.** The CLI is plain `stdout`/`stderr` writers — no
   logging framework, no terminal-color / `NO_COLOR` machinery. Keep it small.
-  (See `crates/twig-cli/src/main.rs`.)
+  (See `crates/twig-cli/src/lib.rs`.)
 - **`convert` is the workhorse.** `twig convert file.dj` with no other
   arguments renders HTML; HTML is the default output mode. (See `crates/twig-cli/src/args.rs`.)
 - **Extensions off by default.** Non-CommonMark / non-GFM features (math,
