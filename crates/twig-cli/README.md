@@ -13,6 +13,7 @@ $ twig convert doc.dj                     # render HTML
 $ twig convert -o markdown doc.dj         # serialize into another format
 $ twig convert -o ast doc.md              # dump the AST as JSON
 $ twig query doc.md 'heading[level=2]'    # list matching nodes and their paths
+$ twig get --content doc.md metadata      # print one node's source: here, the frontmatter
 $ twig edit doc.md --replace 'heading("Status")' '## Done'
 $ twig filter notes.md --directives --drop 'directive[name=vis]' --keep 'directive[class~=public]' --unwrap
 $ twig lang list                          # compiled formats and runtime languages

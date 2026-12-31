@@ -96,6 +96,20 @@ twig edit doc.md --delete 'heading("Draft")'
 twig edit doc.md --unwrap 'directive[name=note]'
 ```
 
+`twig get` prints a node as the document spells it, and an edit whose text is
+`-` reads it from stdin. Between them goes any tool that edits the language
+inside: here [fig](https://github.com/diaryx-org/fig) sets a field of the
+frontmatter, keeping its comments.
+
+```sh
+twig get --content doc.md metadata |
+  fig --lang yaml set - status done |
+  twig edit doc.md --replace-content metadata -
+```
+
+`get` ends what it prints with one newline and `edit` drops one, so a node
+piped straight back is unchanged.
+
 A `<path>` is **either** a dot-path (`0.3.1`) **or** a selector that matches
 **exactly one** node. An ambiguous selector refuses to guess:
 

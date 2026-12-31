@@ -12,8 +12,8 @@ use twig::format::{self, Format, ParseConfig};
 use crate::format::{self as cf, OutputMode, OutputSelection};
 use crate::languages;
 use crate::options::{
-    ArgError, CheckOptions, CliActionOptions, ConvertOptions, EditOp, EditOptions, FilterOptions, IdentifyOptions,
-    LangOptions, QueryOptions,
+    ArgError, CheckOptions, CliActionOptions, ConvertOptions, EditOp, EditOptions, FilterOptions, GetOptions,
+    IdentifyOptions, LangOptions, QueryOptions,
 };
 
 const AFTER_HELP: &str = "\
@@ -69,6 +69,10 @@ enum Command {
     #[command(long_about = QUERY_ABOUT)]
     Query(QueryArgs),
 
+    /// Print one node's source
+    #[command(long_about = GET_ABOUT)]
+    Get(GetArgs),
+
     /// Losslessly edit a document in place
     #[command(long_about = EDIT_ABOUT)]
     Edit(EditArgs),
@@ -103,13 +107,30 @@ List the nodes matching a CSS-lite selector, one per line:
   heading            heading[level=2]    heading(\"Status\")
   item[2]            link[dest^=\"http\"]  code[lang=rust]";
 
+const GET_ABOUT: &str = "\
+Print one node's source exactly as the document spells it, then a newline.
+
+A PATH is what `edit` takes: a dot-separated index path (e.g. 0.3.1) or a
+selector that matches exactly one node (e.g. 'heading(\"Status\")'). With
+--content it prints the node's interior, what `edit --replace-content`
+replaces: a code block without its fences, frontmatter without its own.
+
+`edit` drops one newline from the end of a TEXT it reads from stdin, so what
+this prints goes back as it was. To change a page's frontmatter with fig:
+
+  twig get --content page.md metadata |
+    fig --lang yaml set - status done |
+    twig edit page.md --replace-content metadata -";
+
 const EDIT_ABOUT: &str = "\
 Losslessly edit a document in place.
 
 A PATH is either a dot-separated index path (e.g. 0.3.1) or a selector that
 matches exactly one node (e.g. 'heading(\"Status\")'). Use `query` to find
 nodes and `convert -o ast` to see the whole tree. Writes back in place; pass
---dry-run to print the result instead.";
+--dry-run to print the result instead.
+
+A TEXT of `-` is read from stdin, less one newline at its end.";
 
 const FILTER_ABOUT: &str = "\
 Prune a document: remove every node matching --drop, except those also
@@ -289,6 +310,27 @@ struct QueryArgs {
     /// The CSS-lite selector to match
     #[arg(value_name = "SELECTOR")]
     selector: String,
+
+    #[command(flatten)]
+    input: InputArgs,
+
+    #[command(flatten)]
+    features: FeatureArgs,
+}
+
+#[derive(Args, Debug)]
+struct GetArgs {
+    /// The document to read, or `-` for stdin (which needs `-i`)
+    #[arg(value_name = "FILE")]
+    file: String,
+
+    /// The node to print: an index path, or a selector matching one node
+    #[arg(value_name = "PATH")]
+    path: String,
+
+    /// Print the node's interior rather than its whole source
+    #[arg(long)]
+    content: bool,
 
     #[command(flatten)]
     input: InputArgs,
@@ -566,8 +608,17 @@ impl Cli {
                     parse_config,
                 })
             }
+            Command::Get(a) => {
+                let input = a.input.resolve(stderr, &a.file)?;
+                let parse_config = a.features.parse_config(stderr, input)?;
+                CliActionOptions::Get(GetOptions { file: a.file, input, path_str: a.path, content: a.content, parse_config })
+            }
             Command::Edit(a) => {
                 let (op, path_str, index, text) = a.op.into_parts();
+                if a.file == "-" && text == "-" {
+                    let _ = writeln!(stderr, "error: edit: the document and the text cannot both be stdin");
+                    return Err(ArgError::StdinTwice);
+                }
                 let child_index = match index {
                     None => 0,
                     Some(s) => parse_usize(&s).ok_or_else(|| {
@@ -780,6 +831,12 @@ mod tests {
         let (r, e) = parse(&["twig", "edit", "x.dj", "--insert-child", "0", "-1", "t"]);
         assert_eq!(r.unwrap_err(), ArgError::InvalidEditIndex);
         assert!(e.contains("invalid child index '-1'"));
+        let (r, e) = parse(&["twig", "edit", "-i", "md", "-", "--replace", "0", "-"]);
+        assert_eq!(r.unwrap_err(), ArgError::StdinTwice);
+        assert!(e.contains("cannot both be stdin"));
+        let CliActionOptions::Get(g) = ok(&["twig", "get", "--content", "x.md", "metadata"]) else { panic!() };
+        assert_eq!((g.path_str.as_str(), g.content), ("metadata", true));
+        assert_eq!(clap_error(&["twig", "get", "x.md"]), ErrorKind::MissingRequiredArgument);
         assert_eq!(parse_usize("+1_000"), Some(1000));
         assert_eq!(parse_usize("_1"), None);
     }

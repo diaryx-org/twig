@@ -60,6 +60,7 @@ where
         CliActionOptions::Convert(o) => actions::run_convert(&mut stdout, &mut stderr, o),
         CliActionOptions::Edit(o) => actions::run_edit(&mut stdout, &mut stderr, o),
         CliActionOptions::Query(o) => actions::run_query(&mut stdout, &mut stderr, o),
+        CliActionOptions::Get(o) => actions::run_get(&mut stdout, &mut stderr, o),
         CliActionOptions::Filter(o) => actions::run_filter(&mut stdout, &mut stderr, o),
         CliActionOptions::Lang(o) => actions::run_lang(&mut stdout, &mut stderr, o),
     };

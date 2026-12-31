@@ -40,6 +40,7 @@ pub struct EditOptions {
     pub op: EditOp,
     pub path_str: String,
     pub child_index: usize,
+    /// The text an operation writes; `-` reads it from stdin.
     pub text: String,
     pub dry_run: bool,
 }
@@ -49,6 +50,15 @@ pub struct QueryOptions {
     pub file: String,
     pub input: Format,
     pub selector: String,
+    pub parse_config: ParseConfig,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetOptions {
+    pub file: String,
+    pub input: Format,
+    pub path_str: String,
+    pub content: bool,
     pub parse_config: ParseConfig,
 }
 
@@ -87,6 +97,7 @@ pub enum CliActionOptions {
     Identify(IdentifyOptions),
     Edit(EditOptions),
     Query(QueryOptions),
+    Get(GetOptions),
     Filter(FilterOptions),
     Lang(LangOptions),
 }
@@ -99,5 +110,6 @@ pub enum ArgError {
     InvalidEditIndex,
     BadLangCheck,
     StdinRequiresInputFormat,
+    StdinTwice,
     UnknownExtension,
 }

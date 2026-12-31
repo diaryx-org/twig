@@ -8,7 +8,7 @@ use twig::document::Document;
 use twig::format::{self, Format, ParseConfig, Target};
 
 use crate::format::OutputMode;
-use crate::options::{ConvertOptions, EditOp, EditOptions, FilterOptions, IdentifyOptions, LangOptions, QueryOptions};
+use crate::options::{ConvertOptions, EditOp, EditOptions, FilterOptions, GetOptions, IdentifyOptions, LangOptions, QueryOptions};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ActionFailed;
@@ -190,6 +190,34 @@ pub fn run_query(stdout: &mut dyn Write, stderr: &mut dyn Write, opts: &QueryOpt
     stdout.write_all(&out).map_err(|_| ActionFailed)
 }
 
+/// Print the source of the one node `path_str` names, then a newline, which
+/// [`run_edit`] takes back off a text it reads from stdin.
+pub fn run_get(stdout: &mut dyn Write, stderr: &mut dyn Write, opts: &GetOptions) -> ActionResult {
+    let source = read_source(&opts.file, stderr)?;
+    let doc = match format::parse_as_asked(opts.input, &opts.parse_config, &source).map(|p| p.doc) {
+        Ok(d) => d,
+        Err(e) => {
+            let _ = writeln!(stderr, "error: failed to parse '{}' as {}: {}", opts.file, opts.input.name(), e.name());
+            return Err(ActionFailed);
+        }
+    };
+    let id = resolve_locator(&doc, &opts.path_str, stderr)?;
+    let span = if opts.content { doc.content_span(id) } else { Some(doc.span(id)).filter(|s| (s.start, s.end) != (0, 0)) };
+    let Some(span) = span else {
+        let _ = writeln!(stderr, "{}", if opts.content { NO_CONTENT_SPAN } else { NO_NODE_SPAN });
+        return Err(ActionFailed);
+    };
+    let result = stdout.write_all(&source[span.start as usize..span.end as usize]).and_then(|()| stdout.write_all(b"\n"));
+    if let Err(e) = result {
+        let _ = writeln!(stderr, "error: failed to write output: {}", io_error_name(&e));
+        return Err(ActionFailed);
+    }
+    Ok(())
+}
+
+const NO_CONTENT_SPAN: &str = "error: that node has no editable interior (it's a leaf, or a container the parser left without a known interior)";
+const NO_NODE_SPAN: &str = "error: that node has no source span yet — spans aren't tracked for its kind (e.g. Markdown inline nodes like links/emphasis); edit its enclosing block instead";
+
 fn print_match_line(ast: &Ast, id: NodeId, out: &mut Vec<u8>) {
     out.push(b'[');
     if let Some(path) = ast.path_of(id) {
@@ -233,7 +261,14 @@ fn write_result(stdout: &mut dyn Write, stderr: &mut dyn Write, file: &str, dry_
 
 pub fn run_edit(stdout: &mut dyn Write, stderr: &mut dyn Write, opts: &EditOptions) -> ActionResult {
     let source = read_source(&opts.file, stderr)?;
-    let edited = apply_edit_by_locator(&source, opts, stderr)?;
+    let piped;
+    let text = if opts.text == "-" {
+        piped = read_source("-", stderr)?;
+        piped.strip_suffix(b"\n").unwrap_or(&piped)
+    } else {
+        opts.text.as_bytes()
+    };
+    let edited = apply_edit_by_locator(&source, opts, text, stderr)?;
     write_result(stdout, stderr, &opts.file, opts.dry_run, &edited)
 }
 
@@ -284,7 +319,12 @@ fn filter_source(source: &[u8], opts: &FilterOptions, stderr: &mut dyn Write) ->
     Ok(editor.source_bytes().to_vec())
 }
 
-fn apply_edit_by_locator(source: &[u8], opts: &EditOptions, stderr: &mut dyn Write) -> Result<Vec<u8>, ActionFailed> {
+fn apply_edit_by_locator(
+    source: &[u8],
+    opts: &EditOptions,
+    text: &[u8],
+    stderr: &mut dyn Write,
+) -> Result<Vec<u8>, ActionFailed> {
     let mut editor = match new_splicer(source, opts.input, &opts.parse_config) {
         Ok(e) => e,
         Err(why) => {
@@ -293,7 +333,6 @@ fn apply_edit_by_locator(source: &[u8], opts: &EditOptions, stderr: &mut dyn Wri
         }
     };
     let id = resolve_locator(&editor.doc, &opts.path_str, stderr)?;
-    let text = opts.text.as_bytes();
     let result = match opts.op {
         EditOp::Replace => editor.replace_node_by_id(id, text),
         EditOp::ReplaceContent => editor.replace_content_by_id(id, text),
@@ -307,10 +346,10 @@ fn apply_edit_by_locator(source: &[u8], opts: &EditOptions, stderr: &mut dyn Wri
         use twig::ast::splicer::Error as E;
         match err {
             E::NoContentSpan => {
-                let _ = writeln!(stderr, "error: that node has no editable interior (it's a leaf, or a container the parser left without a known interior)");
+                let _ = writeln!(stderr, "{NO_CONTENT_SPAN}");
             }
             E::NoNodeSpan => {
-                let _ = writeln!(stderr, "error: that node has no source span yet — spans aren't tracked for its kind (e.g. Markdown inline nodes like links/emphasis); edit its enclosing block instead");
+                let _ = writeln!(stderr, "{NO_NODE_SPAN}");
             }
             other => {
                 let _ = writeln!(stderr, "error: the edit produced a document that no longer parses ({}); nothing was changed", other.name());
