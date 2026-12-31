@@ -90,6 +90,22 @@ _No commits since the last tag._
 
 <!-- git-cliff:end -->
 
+## 7.2.0
+
+### Added
+
+- **cli** — `twig get` prints a node's source, and an edit's text can come from stdin ([`08d1a7e`](https://github.com/diaryx-org/twig/commit/08d1a7ea612372ccda6d0a70f09ffb773865a16e))
+
+### Changed
+
+- **cli** — the command is a library, `twig_doc_cli::main` ([`5df638d`](https://github.com/diaryx-org/twig/commit/5df638dd623d60c35319c1aada149282aafb3717))
+
+### Behavioural changes
+
+- A `twig edit` text of exactly `-` is now read from stdin.
+  It used to be written into the document as a hyphen; pipe one in to write it.
+
+
 ## 7.1.1
 
 ### Fixed
